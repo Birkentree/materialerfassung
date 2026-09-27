@@ -1224,6 +1224,60 @@ window.MATERIALS = [
     "active": true
   },
   {
+  group: "AP-Installation",
+  name: "110x60 Kabelkanal",
+  unit: "m",
+  longName: "OBO Kabelkanal 110x60",
+  articleNumber: "",
+  efg: "",
+  active: true
+},
+{
+  group: "AP-Installation",
+  name: "60x40 Kabelkanal",
+  unit: "m",
+  longName: "OBO Kabelkanal 60x40",
+  articleNumber: "",
+  efg: "",
+  active: true
+},
+{
+  group: "AP-Installation",
+  name: "110x60 Kabelkanaldeckel",
+  unit: "Stück",
+  longName: "OBO Kabelkanaldeckel 110x60",
+  articleNumber: "",
+  efg: "",
+  active: true
+},
+{
+  group: "AP-Installation",
+  name: "60x40 Kabelkanaldeckel",
+  unit: "Stück",
+  longName: "OBO Kabelkanaldeckel 60x40",
+  articleNumber: "",
+  efg: "",
+  active: true
+},
+{
+  group: "Sonstiges",
+  name: "Potentialausgleichsschiene",
+  unit: "Stück",
+  longName: "Potentialausgleichsschiene",
+  articleNumber: "",
+  efg: "",
+  active: true
+},
+{
+  group: "Sonstiges",
+  name: "Lan Stecker Tecget",
+  unit: "Stück",
+  longName: "Lan Stecker Tecget",
+  articleNumber: "",
+  efg: "",
+  active: true
+},
+  {
     "group": "Allgemein",
     "name": "Sonstiges / freie Eingabe",
     "unit": "Stk",
