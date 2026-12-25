@@ -71,7 +71,13 @@
       } else els.captureDate.value=todayISO();
     }catch{ els.captureDate.value=todayISO(); entries=[]; }
     try{ favorites=new Set(JSON.parse(localStorage.getItem('ollinger_material_favorites_v1'+suffix)||'[]')); }catch{ favorites=new Set(); }
-    const valid=new Set(materials.map(x=>x.name)); favorites=new Set([...favorites].filter(x=>valid.has(x)));
+    migrateReferences();
+  }
+  function migrateReferences(){
+    favorites=new Set([...favorites].map(name=>catalogItemForName(name)?.id||name));
+    for(const entry of entries){
+      if(entry.catalogName&&!entry.articleId)entry.articleId=catalogItemForName(entry.catalogName)?.id;
+    }
   }
 
   function catalogItemForName(name){ return byName.get(String(name||'').trim().toLocaleLowerCase('de-DE')) || null; }
@@ -119,19 +125,19 @@
 
   function updateFavoriteButton(){
     if(!selectedItem||selectedItem.name===CUSTOM_ITEM) return;
-    els.favoriteButton.textContent=favorites.has(selectedItem.name)?'★ Favorit entfernen':'☆ Als Favorit';
+    els.favoriteButton.textContent=favorites.has(selectedItem.id)?'★ Favorit entfernen':'☆ Als Favorit';
   }
 
   function toggleFavorite(){
     if(!selectedItem||selectedItem.name===CUSTOM_ITEM) return;
-    if(favorites.has(selectedItem.name)){ favorites.delete(selectedItem.name); showToast('Favorit entfernt'); }
-    else{ favorites.add(selectedItem.name); showToast('Als Favorit gespeichert'); }
+    if(favorites.has(selectedItem.id)){ favorites.delete(selectedItem.id); showToast('Favorit entfernt'); }
+    else{ favorites.add(selectedItem.id); showToast('Als Favorit gespeichert'); }
     updateFavoriteButton(); renderFavorites(); saveState();
   }
 
   function renderFavorites(){
     els.favorites.innerHTML='';
-    const list=materials.filter(x=>favorites.has(x.name));
+    const list=materials.filter(x=>favorites.has(x.id));
     if(!list.length){ const p=document.createElement('div'); p.className='empty-chip'; p.textContent='Noch keine Favoriten. Material auswählen und ☆ Als Favorit antippen.'; els.favorites.appendChild(p); return; }
     list.forEach(item=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=`★ ${item.name}`; b.addEventListener('click',()=>selectMaterial(item)); els.favorites.appendChild(b); });
   }
@@ -152,9 +158,9 @@
     const custom=selectedItem.name===CUSTOM_ITEM;
     if(custom){ materialName=els.customMaterial.value.trim(); if(!materialName){ showToast('Bitte eigene Materialbezeichnung eingeben'); els.customMaterial.focus(); return; } }
     const qty=normalizeQuantity(els.quantity.value); if(!qty){ showToast('Bitte eine Menge größer als 0 eingeben'); els.quantity.focus(); return; }
-    const existing=entries.find(x=>x.group.toLocaleLowerCase('de-DE')===selectedItem.group.toLocaleLowerCase('de-DE') && x.material.toLocaleLowerCase('de-DE')===materialName.toLocaleLowerCase('de-DE') && x.unit.replace("Stück","Stk").toLocaleLowerCase('de-DE')===selectedItem.unit.toLocaleLowerCase('de-DE'));
+    const existing=entries.find(x=>x.articleId?x.articleId===selectedItem.id:x.group.toLocaleLowerCase('de-DE')===selectedItem.group.toLocaleLowerCase('de-DE') && x.material.toLocaleLowerCase('de-DE')===materialName.toLocaleLowerCase('de-DE') && x.unit.replace("Stück","Stk").toLocaleLowerCase('de-DE')===selectedItem.unit.toLocaleLowerCase('de-DE'));
     if(existing){ existing.quantity=formatQuantity(quantityNumber(existing.quantity)+quantityNumber(qty)); showToast(`Bereits vorhanden – Menge auf ${existing.quantity} ${existing.unit} erhöht`); }
-    else entries.push({ group:selectedItem.group, material:materialName, unit:selectedItem.unit, quantity:qty, catalogName:custom?null:selectedItem.name });
+    else entries.push({ group:selectedItem.group, material:materialName, unit:selectedItem.unit, quantity:qty, articleId:custom?null:selectedItem.id, catalogName:custom?null:selectedItem.name });
     clearMaterialSelection(); renderEntries(); saveState();
   }
 
@@ -208,7 +214,7 @@
 
   function exportCatalog(entry){
     if(!entry.catalogName) return { longName:entry.material, articleNumber:'' };
-    const item=catalogItemForName(entry.catalogName)||catalogItemForName(entry.material);
+    const item=entry.articleId?materials.find(m=>m.id===entry.articleId):catalogItemForName(entry.catalogName)||catalogItemForName(entry.material);
     return item?{longName:item.longName||item.name,articleNumber:item.articleNumber||''}:{longName:entry.material,articleNumber:''};
   }
 
@@ -299,7 +305,12 @@
     byName.clear();
     materials.forEach(m=>byName.set(m.name.toLocaleLowerCase('de-DE'),m));
     groups.splice(0,groups.length,...new Set(materials.map(m=>m.group)));
-    renderGroups(); renderFavorites(); clearMaterialSelection();
+    migrateReferences();
+    for(const e of entries){
+      const m=materials.find(x=>x.id===e.articleId);
+      if(m){e.material=e.catalogName=m.name;e.group=m.group}
+    }
+    renderEntries();renderGroups(); renderFavorites(); clearMaterialSelection();
   };
   window.startCapture=(name,userId)=>{
     operator=name;

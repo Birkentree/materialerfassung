@@ -1,4 +1,4 @@
-const CACHE = 'ollinger-inventur-v1';
+const CACHE = 'ollinger-inventur-v2';
 
 const ASSETS = [
   './',

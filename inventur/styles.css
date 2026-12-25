@@ -45,3 +45,31 @@ small,.row span,#editor p,#team p{color:#536762;font-size:14px;line-height:1.45}
 #rows{border-radius:14px;overflow:hidden}#editor label,#team label{display:block;font-weight:600;margin:14px 0}#editor input,#editor select,#team input{margin-top:5px}
 #editor .action,#team .action{width:100%}#editor #warning{color:#982a18}#amount{font-size:26px;font-weight:bold}summary{cursor:pointer;color:#006c5a;font-weight:700;margin:14px 0}
 @media(max-width:650px){.hero-card{flex-direction:row;padding:16px}.hero-card h1{font-size:19px}.hero-actions{flex-direction:column;align-items:end;gap:6px}.filters{flex-wrap:wrap}.filters input{flex:0 0 100%}.topline h2{font-size:18px}.row{padding:14px 10px}.row b{font-size:15px}.places .on{padding:9px}.action{font-size:15px}}
+
+nav button{padding-inline:3px;font-size:15px}
+#overview .meter{margin:12px 0}
+#overview .meter p{margin:10px 0;font-size:14px}
+#hint{display:block}
+#finish{margin-top:12px;width:100%}
+button:disabled{opacity:.55;cursor:default}
+.balance{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(54px,15%));align-items:center;gap:4px;text-align:right;width:100%;border:0;border-bottom:1px solid #dfe8e3;background:white;color:inherit;padding:13px 10px;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.balance>:first-child{text-align:left}
+.balance small{display:block;font-weight:400;margin-top:3px;font-size:12px}
+.balance>:last-child{color:#006452;font-weight:bold}
+.balance:hover{background:#edf8f3}
+.balance.heading{background:#dcebe5;color:#16483a;position:sticky;top:0;z-index:1;font-size:13px;font-weight:700;border-radius:10px 10px 0 0}
+#panel,#editor{max-height:92dvh;overflow:auto}
+#panelBody h3{margin:18px 0 8px;font-size:16px}
+#panelBody p,.note{font-size:14px;color:#516865;line-height:1.55;overflow-wrap:anywhere}
+#panelBody .row{padding-inline:4px;overflow-wrap:anywhere}
+#panelBody .record{border-top:1px solid #dce5e0;padding:12px 0}
+#panelBody .record p{margin:4px 0}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:6px;align-items:end}
+#editor .slot label{margin:8px 0;font-size:13px}
+.slot button{margin-bottom:8px;min-height:50px;font-size:22px}
+#editTools{display:flex;justify-content:space-between}
+#sum{color:#006452}
+#editor #countLabel{font-weight:bold}
+#editor #editTitle{overflow-wrap:anywhere}
+#panelTitle{overflow-wrap:anywhere}
+@media(max-width:480px){nav button{font-size:14px}.balance{font-size:13px;padding:12px 6px;grid-template-columns:minmax(0,1fr) repeat(3,minmax(48px,16%))}.balance small{font-size:11px}}

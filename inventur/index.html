@@ -27,7 +27,7 @@
         <button id="installButton" class="button button-light button-small" type="button">App installieren</button>
       </div>
     </header>
-    <button id="identity" hidden class="link"></button><nav><button data-view="stock">Inventur</button><button data-view="jobs">Auftrag</button><button data-view="team">Team</button></nav>
+    <button id="identity" hidden class="link"></button><nav><button data-view="stock">Inventur</button><button data-view="overview">Bestand</button><button data-view="jobs">Auftrag</button><button data-view="team">Team</button></nav>
     <section id="stock" hidden>
       <div class="topline"><h2>Bestände zählen</h2><button class="action" id="addItem">+ Artikel</button></div>
       <div class="places"><button data-site="Zentrallager">Zentrallager</button><button data-site="Fahrzeug">Fahrzeug</button></div>
@@ -35,6 +35,22 @@
       <div class="filters"><input id="query" type="search" placeholder="Artikel oder Nummer suchen" aria-label="Artikel suchen"><select id="category" aria-label="Warengruppe"></select><select id="filter" aria-label="Zählstatus"><option>Alle</option><option>Offen</option><option>Gezählt</option></select></div>
       <div class="topline"><small id="hits"></small><button class="link" id="csv">Inventur als CSV ↓</button></div>
       <div id="rows"></div>
+    </section>
+    <section id="overview" hidden>
+      <div class="topline"><h2>Bestand je Artikel</h2><button class="link" id="archive">Archiv öffnen</button></div>
+      <div class="meter">
+        <div><strong id="complete"></strong><small id="stateLabel"></small></div>
+        <p id="coverage"></p>
+        <small id="hint"></small>
+        <button id="finish" class="action">Inventur abschließen</button>
+      </div>
+      <div class="filters"><input id="find" type="search" placeholder="Artikel, Nummer oder Fach" aria-label="Bestand suchen">
+        <select id="show" aria-label="Bestand filtern"><option>Alle</option><option>Offen</option><option>Vollständig</option><option>Auf Lager</option></select>
+      </div>
+      <div class="topline"><small id="resultCount"></small><button class="link" id="exportAll">CSV für alle Artikel ↓</button></div>
+      <div class="balance heading"><span>Artikel</span><span>Lager</span><span>Auto</span><span>Gesamt</span></div>
+      <div id="balances"></div>
+      <p class="note">Ein Strich bedeutet ungeprüft. Tippe auf einen Artikel für Lagerplätze, Verlauf und Änderungen.</p>
     </section>
     <section id="team" class="card">
       <h2>Teamzugang</h2><p id="teamInfo" role="status"></p>
@@ -125,7 +141,11 @@
     <footer>Ollinger Materialerfassung · PWA</footer>
   </main>
 
-  <dialog id="editor" class="modal">
+  <dialog id="panel" class="modal"><div class="modal-card">
+      <div class="topline"><h2 id="panelTitle"></h2><button type="button" class="link" id="dismiss">Schließen</button></div>
+      <div id="panelBody"></div>
+    </div></dialog>
+    <dialog id="editor" class="modal">
     <form class="modal-card" id="edit">
       <div class="topline"><h2 id="editTitle"></h2><button type="button" class="link" id="cancel">Schließen</button></div>
       <div id="newFields">
@@ -135,14 +155,17 @@
         <label>Bezeichnung<input id="itemName" maxlength="100"></label>
         <label>Artikelnummer (optional)<input id="number" maxlength="80"></label>
         <label>Warengruppe<input id="groupName" list="groups" maxlength="60"></label><datalist id="groups"></datalist>
-        <label>Einheit<select id="unit"><option>Stk</option><option>m</option></select></label>
+        <label>Langtext für den Auftrag<input id="longText" maxlength="180"></label><label>Einheit<select id="unit"><option>Stk</option><option>m</option></select></label>
       </div>
       <div id="countFields"><p id="detail"></p>
-        <label id="countLabel" for="amount"></label><input id="amount" inputmode="decimal" placeholder="0">
-        <label>Regal oder Fach<input id="bin" maxlength="60"></label>
+        <div id="countLabel"></div>
+        <div id="locations"></div>
+        <div class="topline"><button type="button" id="plusBin" class="link">+ Lagerplatz</button><strong id="sum"></strong></div>
+        <label id="correction">Grund der Korrektur<input id="reason" maxlength="120" placeholder="z. B. Fach nachgezählt"></label>
         <label>Gezählt von<input id="person" maxlength="60" autocomplete="off"></label>
-        <p>Gib den gesamten Bestand an diesem Ort ein. 0 bedeutet geprüft und leer.</p>
+        <p>Je Fach den gezählten Bestand eintragen. 0 bedeutet geprüft und leer.</p>
       </div>
+      <div id="editTools"><button class="link" type="button" id="change">Artikel bearbeiten</button><button class="link" type="button" id="history">Verlauf</button></div>
       <p id="warning" role="alert"></p><button class="action" id="commit">Speichern</button>
     </form>
   </dialog>
