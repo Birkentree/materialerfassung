@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id), cfg=window.teamConfig;
 const base=window.MATERIALS.filter(m=>m.id!=='custom'), custom=window.MATERIALS.at(-1);
 const sites=['Zentrallager','Fahrzeug'], local=!cfg.url;
 let site=sites[0], items=[], session=JSON.parse(sessionStorage.getItem('stockSession')||'null');
+let operator='',started=false;
 let state,cacheKey,status='',busy=false,editing,original;
 const current=k=>state.pending[k]||state.rows[k];
 const key=(id,place=site)=>place+':'+id;
@@ -14,7 +15,13 @@ function start(){
   $('login').hidden=local||!!session;
   $('leave').hidden=!session;
   $('teamInfo').textContent=local?'Lokaler Betrieb. Die gemeinsame Datenbank ist noch nicht eingerichtet.':session?.user.email||'Mit dem freigeschalteten Teamkonto anmelden.';
-  catalog(); sync();
+  if(!local){
+    $('choose').hidden=!session;
+    $('operator').replaceChildren(new Option('Monteur wählen',''),...(session?.crew||[]).map(name=>new Option(name,name)));
+    $('teamTab').click();
+    return;
+  }
+  catalog();
 }
 function catalog(){
   const extra=Object.entries({...state.rows,...state.pending}).filter(([k])=>k.startsWith('item:')).map(([,v])=>v.data);
@@ -55,7 +62,7 @@ function render(){
   if(!buttons.length)$('rows').textContent='Keine Treffer. Prüfe Suche und Filter.';
 }
 function open(m){
-  if(!local&&!session){$('teamTab').click();return}
+  if(!local&&!operator){$('teamTab').click();return}
   editing=m;original=m?current(key(m.id)):null;
   $('edit').reset();$('suggest').replaceChildren();$('warning').textContent='';
   $('newFields').hidden=!!m;$('countFields').hidden=!m;
@@ -66,7 +73,7 @@ function open(m){
     $('detail').textContent=[m.id,m.articleNumber,site].filter(Boolean).join(' · ');
     $('countLabel').textContent='Bestand in '+m.unit;
     $('amount').value=c?.qty.toString().replace('.',',')??'';
-    $('bin').value=c?.bin||'';$('person').value=session?.user.email||localStorage.getItem('stockPerson')||'';
+    $('bin').value=c?.bin||'';$('person').value=operator||localStorage.getItem('stockPerson')||'';
   }
   $('editor').showModal();(m?$('amount'):$('itemName')).focus();
 }
@@ -75,6 +82,7 @@ function persist(){
 }
 function save(k,data){
   if(localStorage.getItem(cacheKey)&&JSON.stringify(state)!==localStorage.getItem(cacheKey))throw Error('Änderung in anderem Tab. Bitte neu laden.');
+  if(!local){if(!operator)throw Error('Monteur wählen');data.person=operator}
   const entry={data,version:crypto.randomUUID(),previous:state.pending[k]?.previous??state.rows[k]?.version??null};
   const target=local?state.rows:state.pending,old=target[k];
   target[k]=entry;
@@ -107,9 +115,10 @@ $('addItem').onclick=()=>open(null);
 for(const id of ['query','category','filter'])$(id).oninput=render;
 document.querySelector('[data-view="team"]').id='teamTab';
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+  if(!local&&!operator)b=$('teamTab');
   document.querySelectorAll('[data-view]').forEach(t=>{$(t.dataset.view).hidden=t!==b;t.classList.toggle('on',t===b)});
 });
-document.querySelector('[data-view="stock"]').click();
+if(local) document.querySelector('[data-view="stock"]').click();
 document.querySelectorAll('[data-site]').forEach(b=>b.onclick=()=>{site=b.dataset.site;render()});
 $('csv').onclick=()=>{
   const rows=[['ID','Material','Artikelnummer','Gruppe','Einheit',...sites,'Gesamt','Lagerfach','Fahrzeugfach','Lager gezählt von','Fahrzeug gezählt von','Lager UTC','Fahrzeug UTC']];
@@ -122,9 +131,9 @@ $('csv').onclick=()=>{
   link.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
   link.download='Inventur-'+new Date().toISOString().slice(0,10)+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
 };
-async function request(path,body,auth=true){
+async function request(path,body,auth=true,token=session?.access_token){
   const headers={apikey:cfg.key,'Content-Type':'application/json'};
-  if(auth)headers.Authorization='Bearer '+session.access_token;
+  if(auth)headers.Authorization='Bearer '+token;
   const res=await fetch(cfg.url+path,{headers,method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(20000)});
   if(!res.ok)throw Error(res.status===401?'Erneut anmelden':res.status===403?'Teamfreigabe fehlt':'Anfrage fehlgeschlagen');
   return res.json();
@@ -134,14 +143,42 @@ $('login').onsubmit=async e=>{
   e.preventDefault();
   try{
     const s=await request('/auth/v1/token?grant_type=password',{email:$('mail').value,password:$('pass').value},false);
-    if(!s.user.app_metadata?.inventory_member)throw Error('Teamfreigabe fehlt.');
+    s.crew=await request('/rest/v1/rpc/team_installers',{},true,s.access_token);
+    if(!Array.isArray(s.crew)||!s.crew.length)throw Error('Für dieses Konto ist kein Monteur freigeschaltet.');
     setSession(s);$('pass').value='';start()
-  }catch(err){$('teamInfo').textContent=err.message}
+  }catch(err){$('teamInfo').textContent='Anmeldung fehlgeschlagen. '+err.message}
+  finally{$('pass').value=''}
+
 };
-$('leave').onclick=()=>{
+$('identity').onclick=()=>$('teamTab').click();
+$('choose').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('operator').value;
+  if(!session?.crew?.includes(name))return;
+  if(started&&name!==operator){
+    if(busy||Object.keys(state.pending).length){alert('Bitte zuerst den Abgleich abschließen.');return}
+    sessionStorage.setItem('selectedOperator',name);location.reload();return;
+  }
+  if(!started){
+    operator=name;started=true;
+    $('person').readOnly=true;
+    $('identity').hidden=false;
+    $('identity').textContent='Monteur: '+operator+' · Wechseln';
+    window.startCapture(operator,session.user.id);
+    catalog();sync();
+  }
+  document.querySelector('[data-view="stock"]').click();
+};
+$('leave').onclick=async()=>{
+
   if(busy)return alert('Abgleich läuft. Bitte kurz warten.');
   if(Object.keys(state.pending).length&&!confirm('Nicht übertragene Zählungen bleiben bis zur nächsten Anmeldung auf diesem Gerät. Abmelden?'))return;
-  sessionStorage.removeItem('stockSession');location.reload()
+  const token=session?.access_token;
+  sessionStorage.removeItem('stockSession');sessionStorage.removeItem('selectedOperator');
+  if(token&&navigator.onLine){
+    try{await fetch(cfg.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+token},signal:AbortSignal.timeout(4000)})}catch{}
+  }
+  location.reload()
 };
 let conflict=null;
 const resolve=document.createElement('button');resolve.className='link';resolve.hidden=true;resolve.textContent='Konflikt prüfen';$('sync').after(resolve);
@@ -154,7 +191,7 @@ resolve.onclick=()=>{
   persist();resolve.hidden=true;conflict=null;catalog();sync()
 };
 async function sync(){
-  if(!session||local||busy)return;
+  if(!session||!started||local||busy)return;
   if(localStorage.getItem(cacheKey)&&localStorage.getItem(cacheKey)!==JSON.stringify(state)){status='Anderer Tab aktiv. Bitte neu laden.';updateStatus();return}
   if(!navigator.onLine){status='Offline';updateStatus();return}
   busy=true;
@@ -162,7 +199,7 @@ async function sync(){
   
   try{
     if(session.expires_at<Date.now()/1000+90){
-      try{setSession(await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token},false))}
+      try{setSession({...await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token},false),crew:session.crew})}
       catch{throw Error('Zum erneuten Anmelden unter Team abmelden.')}
     }
     const input=Object.entries(state.pending).map(([id,e])=>({id,...e}));
@@ -208,5 +245,9 @@ $('analyze').onclick=async()=>{
   }catch{ $('warning').textContent='Analyse fehlgeschlagen. Bitte manuell erfassen.' }
   finally{$('analyze').disabled=false}
 };
+if(!session?.crew?.length)session=null;
 start();
+const selected=sessionStorage.getItem('selectedOperator');
+sessionStorage.removeItem('selectedOperator');
+if(session?.crew?.includes(selected)){$('operator').value=selected;$('choose').requestSubmit()}
 })();

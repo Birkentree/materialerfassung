@@ -21,6 +21,7 @@
     installButton: $('installButton'), installDialog: $('installDialog'), toast: $('toast'), networkBadge: $('networkBadge')
   };
 
+  let operator='', suffix='';
   let entries = [];
   let favorites = new Set();
   let selectedItem = null;
@@ -56,20 +57,20 @@
       customer:els.customer.value, project:els.project.value, installer:els.installer.value,
       date:els.captureDate.value, entries
     };
-    localStorage.setItem('ollinger_material_capture_v1',JSON.stringify(state));
-    localStorage.setItem('ollinger_material_favorites_v1',JSON.stringify([...favorites]));
+    localStorage.setItem('ollinger_material_capture_v1'+suffix,JSON.stringify(state));
+    localStorage.setItem('ollinger_material_favorites_v1'+suffix,JSON.stringify([...favorites]));
     if(showMessage) showToast('Entwurf auf diesem Gerät gespeichert');
   }
 
   function loadState(){
     try{
-      const state=JSON.parse(localStorage.getItem('ollinger_material_capture_v1')||'null');
+      const state=JSON.parse(localStorage.getItem('ollinger_material_capture_v1'+suffix)||'null');
       if(state){
         els.customer.value=state.customer||''; els.project.value=state.project||''; els.installer.value=state.installer||'';
         els.captureDate.value=state.date||todayISO(); entries=Array.isArray(state.entries)?state.entries:[];
       } else els.captureDate.value=todayISO();
     }catch{ els.captureDate.value=todayISO(); entries=[]; }
-    try{ favorites=new Set(JSON.parse(localStorage.getItem('ollinger_material_favorites_v1')||'[]')); }catch{ favorites=new Set(); }
+    try{ favorites=new Set(JSON.parse(localStorage.getItem('ollinger_material_favorites_v1'+suffix)||'[]')); }catch{ favorites=new Set(); }
     const valid=new Set(materials.map(x=>x.name)); favorites=new Set([...favorites].filter(x=>valid.has(x)));
   }
 
@@ -247,7 +248,7 @@
 
   function newCapture(){
     if(!confirm('Die aktuelle Erfassung wird gelöscht. Fortfahren?')) return;
-    els.customer.value=''; els.project.value=''; els.installer.value=''; els.captureDate.value=todayISO(); entries=[]; clearMaterialSelection(); els.groupSelect.value=ALL_GROUPS; localStorage.removeItem('ollinger_material_capture_v1'); renderEntries(); showToast('Neue Erfassung gestartet');
+    els.customer.value=''; els.project.value=''; els.installer.value=operator; els.captureDate.value=todayISO(); entries=[]; clearMaterialSelection(); els.groupSelect.value=ALL_GROUPS; localStorage.removeItem('ollinger_material_capture_v1'+suffix); renderEntries(); showToast('Neue Erfassung gestartet');
   }
 
   function updateNetworkBadge(){
@@ -291,5 +292,11 @@
     groups.splice(0,groups.length,...new Set(materials.map(m=>m.group)));
     renderGroups(); renderFavorites(); clearMaterialSelection();
   };
-  init();
+  window.startCapture=(name,userId)=>{
+    operator=name;
+    suffix=userId?':'+userId+':'+name:'';
+    init();
+    if(userId){els.installer.value=name;els.installer.readOnly=true}
+  };
+  if(!window.teamConfig?.url)window.startCapture('','');
 })();

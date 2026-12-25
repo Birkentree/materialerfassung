@@ -27,8 +27,8 @@
         <button id="installButton" class="button button-light button-small" type="button">App installieren</button>
       </div>
     </header>
-    <nav><button data-view="stock">Inventur</button><button data-view="jobs">Auftrag</button><button data-view="team">Team</button></nav>
-    <section id="stock">
+    <button id="identity" hidden class="link"></button><nav><button data-view="stock">Inventur</button><button data-view="jobs">Auftrag</button><button data-view="team">Team</button></nav>
+    <section id="stock" hidden>
       <div class="topline"><h2>Bestände zählen</h2><button class="action" id="addItem">+ Artikel</button></div>
       <div class="places"><button data-site="Zentrallager">Zentrallager</button><button data-site="Fahrzeug">Fahrzeug</button></div>
       <div class="meter"><div><strong id="score"></strong><span id="percent"></span></div><progress id="progress"></progress><small id="sync"></small></div>
@@ -36,9 +36,14 @@
       <div class="topline"><small id="hits"></small><button class="link" id="csv">Inventur als CSV ↓</button></div>
       <div id="rows"></div>
     </section>
-    <section id="team" class="card" hidden>
-      <h2>Teamzugang</h2><p id="teamInfo"></p>
-      <form id="login"><label>E-Mail<input id="mail" type="email" autocomplete="username" required></label><label>Passwort<input type="password" id="pass" autocomplete="current-password" required></label><button class="action">Anmelden</button></form>
+    <section id="team" class="card">
+      <h2>Teamzugang</h2><p id="teamInfo" role="status"></p>
+      <form id="login" method="post"><label>E-Mail<input id="mail" type="email" autocomplete="username" required></label><label>Passwort<input type="password" id="pass" autocomplete="current-password" required></label><button class="action">Anmelden</button></form>
+      <form id="choose" hidden>
+        <label>Wer erfasst das Material?<select id="operator" required></select></label>
+        <button class="action">Auswahl übernehmen</button>
+        <p>Der ausgewählte Name erscheint in der Inventur und im Auftrag. Alle Nutzer dieses Zugangs haben dieselben Rechte.</p>
+      </form>
       <button id="leave" class="action" hidden>Abmelden</button>
       <p>Nur Inventur und neue Artikel werden im Team geteilt. Auftragsentwürfe und Favoriten bleiben auf diesem Gerät.</p>
     </section>

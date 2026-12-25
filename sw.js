@@ -1,4 +1,4 @@
-const CACHE = 'ollinger-material-team-2';
+const CACHE = 'ollinger-material-team-3';
 
 const ASSETS = [
   './',
