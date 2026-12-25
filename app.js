@@ -85,7 +85,7 @@
     let list=materials.filter(x=>group===ALL_GROUPS||x.group===group);
     if(q){
       // Search globally once the user types, matching the Android behavior.
-      list=materials.filter(x=>[x.name,x.longName,x.group,x.articleNumber,x.efg].some(v=>String(v||'').toLocaleLowerCase('de-DE').includes(q)));
+      list=materials.filter(x=>[x.name,x.longName,x.group,x.articleNumber].some(v=>String(v||'').toLocaleLowerCase('de-DE').includes(q)));
     }
     return list.slice(0,60);
   }
@@ -151,7 +151,7 @@
     const custom=selectedItem.name===CUSTOM_ITEM;
     if(custom){ materialName=els.customMaterial.value.trim(); if(!materialName){ showToast('Bitte eigene Materialbezeichnung eingeben'); els.customMaterial.focus(); return; } }
     const qty=normalizeQuantity(els.quantity.value); if(!qty){ showToast('Bitte eine Menge größer als 0 eingeben'); els.quantity.focus(); return; }
-    const existing=entries.find(x=>x.group.toLocaleLowerCase('de-DE')===selectedItem.group.toLocaleLowerCase('de-DE') && x.material.toLocaleLowerCase('de-DE')===materialName.toLocaleLowerCase('de-DE') && x.unit.toLocaleLowerCase('de-DE')===selectedItem.unit.toLocaleLowerCase('de-DE'));
+    const existing=entries.find(x=>x.group.toLocaleLowerCase('de-DE')===selectedItem.group.toLocaleLowerCase('de-DE') && x.material.toLocaleLowerCase('de-DE')===materialName.toLocaleLowerCase('de-DE') && x.unit.replace("Stück","Stk").toLocaleLowerCase('de-DE')===selectedItem.unit.toLocaleLowerCase('de-DE'));
     if(existing){ existing.quantity=formatQuantity(quantityNumber(existing.quantity)+quantityNumber(qty)); showToast(`Bereits vorhanden – Menge auf ${existing.quantity} ${existing.unit} erhöht`); }
     else entries.push({ group:selectedItem.group, material:materialName, unit:selectedItem.unit, quantity:qty, catalogName:custom?null:selectedItem.name });
     clearMaterialSelection(); renderEntries(); saveState();
@@ -202,13 +202,13 @@
   }
 
   function csvCell(value){
-    const s=String(value??'').replaceAll('"','""'); return /[;\n\r"]/.test(s)?`"${s}"`:s;
+    const s=String(value??'').replaceAll('"','""'); if (/^\s*[=+@-]/.test(s)) return '"\''+s+'"'; return /[;\n\r"]/.test(s)?`"${s}"`:s;
   }
 
   function exportCatalog(entry){
-    if(!entry.catalogName) return { longName:entry.material, articleNumber:'', efg:'' };
+    if(!entry.catalogName) return { longName:entry.material, articleNumber:'' };
     const item=catalogItemForName(entry.catalogName)||catalogItemForName(entry.material);
-    return item?{longName:item.longName||item.name,articleNumber:item.articleNumber||'',efg:item.efg||''}:{longName:entry.material,articleNumber:'',efg:''};
+    return item?{longName:item.longName||item.name,articleNumber:item.articleNumber||''}:{longName:entry.material,articleNumber:''};
   }
 
   function buildCsv(){
@@ -217,8 +217,8 @@
     lines.push(`Baustellenadresse;${csvCell(els.project.value.trim())}`);
     lines.push(`Monteur;${csvCell(els.installer.value.trim())}`);
     lines.push(`Datum;${csvCell(toGermanDate(els.captureDate.value))}`);
-    lines.push(''); lines.push('Materialgruppe;Material;Artikelnummer;EFG;Einheit;Menge');
-    entries.forEach(entry=>{ const ex=exportCatalog(entry); lines.push([entry.group,ex.longName,ex.articleNumber,ex.efg,entry.unit,entry.quantity].map(csvCell).join(';')); });
+    lines.push(''); lines.push('Materialgruppe;Material;Artikelnummer;Einheit;Menge');
+    entries.forEach(entry=>{ const ex=exportCatalog(entry); lines.push([entry.group,ex.longName,ex.articleNumber,entry.unit,entry.quantity].map(csvCell).join(';')); });
     return '\uFEFF'+lines.join('\r\n');
   }
 
@@ -284,5 +284,12 @@
     loadState(); renderGroups(); renderQuickQuantities(); renderFavorites(); renderEntries(); updateNetworkBadge(); bind(); registerServiceWorker();
     if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true) els.installButton.hidden=true;
   }
+  window.refreshCatalog = () => {
+    materials.splice(0,materials.length,...window.MATERIALS);
+    byName.clear();
+    materials.forEach(m=>byName.set(m.name.toLocaleLowerCase('de-DE'),m));
+    groups.splice(0,groups.length,...new Set(materials.map(m=>m.group)));
+    renderGroups(); renderFavorites(); clearMaterialSelection();
+  };
   init();
 })();

@@ -1,0 +1,2011 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102e35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Material">
+  <meta name="format-detection" content="telephone=no">
+  <title>Ollinger Materialerfassung</title>
+
+
+
+
+<style>:root{
+  --primary:#194661;--primary-dark:#113144;--accent:#1d7068;--bg:#f4f7f9;--surface:#fff;
+  --text:#222d34;--muted:#64737c;--border:#d6dee3;--soft:#ebf2f5;--danger:#9d3636;
+  --shadow:0 8px 24px rgba(17,49,68,.08);--radius:18px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg)
+}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:var(--bg);min-height:100vh}
+button,input,select{font:inherit}.page-shell{width:min(780px,100%);margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(34px + env(safe-area-inset-bottom))}
+.card{background:var(--surface);border-radius:var(--radius);padding:18px;margin:14px 0;box-shadow:var(--shadow);border:1px solid rgba(214,222,227,.55)}
+.hero-card{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border:0;display:flex;justify-content:space-between;gap:18px;align-items:flex-start}
+.hero h1{font-size:clamp(25px,6vw,32px);line-height:1.05;margin:3px 0 7px}.hero p{margin:0;color:#deebf2}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;margin:0 0 6px!important;color:#cfe2eb!important}.eyebrow.dark{color:var(--accent)!important}
+.hero-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end;min-width:max-content}.status-badge,.count-badge{display:inline-flex;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800}.status-badge{background:rgba(255,255,255,.14);color:#fff}.status-badge.offline{background:#fff1d6;color:#6d4b00}.count-badge{background:var(--soft);color:var(--primary)}
+.section-heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}.section-heading h2{font-size:20px;margin:0}.section-heading p{font-size:13px;color:var(--muted);margin:3px 0 0}.section-heading-row{align-items:center}
+.grid-two{display:grid;grid-template-columns:1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px;margin-top:12px}.field>span,.field-label{font-size:13px;font-weight:800;color:var(--text)}
+input,select{width:100%;min-height:52px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--text);padding:11px 13px;outline:none;font-size:16px}input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,112,104,.12)}small,.helper-text{font-size:12px;color:var(--muted);line-height:1.45}
+.subsection{margin-top:12px}.muted-label{color:var(--muted);font-weight:600}.chip-row{display:flex;gap:7px;overflow:auto;padding:7px 1px 3px;scrollbar-width:none}.chip-row::-webkit-scrollbar{display:none}.chip{white-space:nowrap;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:10px;min-height:38px;padding:7px 11px;font-size:12px;font-weight:700}.empty-chip{color:var(--muted);background:var(--bg);padding:9px 10px;border-radius:10px;font-size:12px}
+.autocomplete-wrap{position:relative}.suggestions{position:absolute;left:0;right:0;top:calc(100% - 22px);z-index:20;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 35px rgba(17,49,68,.16);max-height:300px;overflow:auto}.suggestion{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #eef2f4;padding:11px 13px;color:var(--text)}.suggestion:last-child{border-bottom:0}.suggestion strong{display:block;font-size:14px}.suggestion span{display:block;font-size:11px;color:var(--muted);margin-top:2px}.suggestion:hover,.suggestion:focus{background:var(--soft)}
+.selected-info{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;background:var(--soft);border-radius:12px;padding:9px 10px}.selected-info strong{font-size:13px;color:var(--primary);display:block}.selected-info span{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+.quantity-row{display:grid;grid-template-columns:76px minmax(90px,1fr) 76px;gap:8px;align-items:center}.quantity-input{text-align:center;font-size:19px;font-weight:800}.step-button{height:52px;border:1px solid var(--primary);border-radius:11px;background:var(--soft);color:var(--primary);font-size:17px;font-weight:800}
+.button{border:0;border-radius:12px;min-height:48px;padding:11px 15px;font-weight:800;cursor:pointer}.button-block{width:100%;margin-top:9px}.button-primary{background:var(--primary);color:#fff}.button-soft{background:var(--soft);color:var(--primary)}.button-outline{background:#fff;color:var(--primary);border:1px solid var(--primary)}.button-danger-outline{background:#fff;color:var(--danger);border:1px solid var(--danger)}.button-light{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35)}.button-small{min-height:38px;padding:7px 11px;font-size:12px}
+.entries{display:flex;flex-direction:column;gap:9px}.empty-state{background:var(--bg);color:var(--muted);padding:14px 12px;border-radius:12px;font-size:14px}.entry{border:1px solid var(--border);border-radius:14px;padding:13px}.entry-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.entry-name{font-size:16px;font-weight:800}.entry-group{font-size:12px;color:var(--muted);margin-top:5px}.qty-badge{background:#e8f5f2;color:var(--accent);font-weight:800;border-radius:10px;padding:6px 10px;white-space:nowrap}.entry-controls{display:grid;grid-template-columns:44px 1fr 44px auto;gap:6px;margin-top:10px}.entry-controls button,.entry-controls input{min-height:40px;height:40px}.entry-controls input{text-align:center;padding:5px 8px}.entry-remove{background:#fff;border:1px solid var(--danger);border-radius:10px;color:var(--danger);padding:0 10px;font-weight:700}.entry-step{background:var(--soft);border:1px solid var(--border);border-radius:10px;color:var(--primary);font-size:18px;font-weight:800}
+.action-card .helper-text{margin:12px 0 0}footer{text-align:center;color:var(--muted);font-size:11px;padding:8px 0 2px}
+.modal{border:0;padding:0;background:transparent;width:min(560px,calc(100% - 24px));max-width:none}.modal::backdrop{background:rgba(17,49,68,.48);backdrop-filter:blur(2px)}.modal-card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 20px 60px rgba(17,49,68,.28)}.modal-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.modal-head h2{margin:0}.icon-button{border:0;background:var(--soft);color:var(--primary);width:38px;height:38px;border-radius:50%;font-size:24px;line-height:1}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.check-list{display:flex;flex-direction:column;gap:8px;margin-top:16px}.check-line{padding:10px 12px;border-radius:10px;background:var(--bg);font-size:14px}.check-line.ok{border-left:4px solid var(--accent)}.check-line.missing{border-left:4px solid var(--danger)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--primary-dark);color:#fff;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:700;box-shadow:var(--shadow);z-index:100;max-width:calc(100% - 28px);text-align:center}
+@media(min-width:640px){.grid-two{grid-template-columns:1fr 1fr}.page-shell{padding-left:20px;padding-right:20px}.card{padding:20px}.entry-controls{grid-template-columns:44px 140px 44px auto;justify-content:end}.hero-actions{flex-direction:row;align-items:center}}
+@media(max-width:520px){.hero-card{flex-direction:column}.hero-actions{flex-direction:row;align-items:center;width:100%;justify-content:space-between}.modal-actions{flex-direction:column-reverse}.modal-actions .button{width:100%}.entry-controls{grid-template-columns:44px 1fr 44px}.entry-remove{grid-column:1/-1}.quantity-row{grid-template-columns:68px minmax(80px,1fr) 68px}}
+
+[hidden]{display:none!important}
+:root{--primary:#10343a;--primary-dark:#092329;--accent:#007764;--bg:#f4f6f3;--border:#d6e0db;--radius:14px;--soft:#e1f3eb;--shadow:none;color:#102e35}
+.page-shell{width:min(980px,100%)}.hero-card{background:#102e35;padding:24px;margin-top:0;align-items:center}.hero-card .eyebrow{letter-spacing:4px;color:#a6f2c8}.hero-card h1{font-size:26px;margin:0}.hero-actions{width:auto}.hero-actions .button{min-height:36px}
+button{cursor:pointer}nav,.places,.filters,.topline,.meter>div,.row{display:flex;align-items:center;gap:8px}
+nav{border-bottom:1px solid var(--border);margin-bottom:22px}
+nav button,.places button,.link{background:none;border:none;color:#506461;font-weight:650;padding:13px 10px}
+nav button{flex:1;border-bottom:3px solid transparent}nav .on{color:#006452;border-color:#007764}
+.topline,.meter>div,.row{justify-content:space-between}.topline h2{margin:0;font-size:21px}
+.action,.places button{border:0;border-radius:10px;font-weight:700;min-height:44px}
+.action,.places .on{background:#006c5a;color:white;padding:11px 16px}
+.places{padding:4px;background:#dfe8e3;border-radius:13px;margin:14px 0}.places button{flex:1}
+.meter{padding:18px;border-radius:14px;background:#fff;border:1px solid var(--border);margin-bottom:14px}
+progress{accent-color:#008265;width:100%;height:13px;margin:10px 0}
+small,.row span,#editor p,#team p{color:#536762;font-size:14px;line-height:1.45}
+.filters>*{min-width:0;flex:1}.filters input{flex:2}
+.link{color:#006c5a}.row{width:100%;padding:16px;text-align:left;border:0;border-bottom:1px solid #e6ebe7;background:white;color:inherit}
+.row:hover{background:#f0faf5}.row span{display:block;margin-top:4px;font-size:13px}.row b{overflow-wrap:anywhere}.row em{font-size:14px;white-space:nowrap;font-style:normal;padding:9px 13px;background:#f2f4f2;border-radius:9px}.row.done em{background:#dbf5e8;color:#006549}
+#rows{border-radius:14px;overflow:hidden}#editor label,#team label{display:block;font-weight:600;margin:14px 0}#editor input,#editor select,#team input{margin-top:5px}
+#editor .action,#team .action{width:100%}#editor #warning{color:#982a18}#amount{font-size:26px;font-weight:bold}summary{cursor:pointer;color:#006c5a;font-weight:700;margin:14px 0}
+@media(max-width:650px){.hero-card{flex-direction:row;padding:16px}.hero-card h1{font-size:19px}.hero-actions{flex-direction:column;align-items:end;gap:6px}.filters{flex-wrap:wrap}.filters input{flex:0 0 100%}.topline h2{font-size:18px}.row{padding:14px 10px}.row b{font-size:15px}.places .on{padding:9px}.action{font-size:15px}}
+</style></head>
+<body>
+  <main class="page-shell">
+    <header class="hero card hero-card">
+      <div>
+        <p class="eyebrow">OLLINGER</p>
+        <h1>Material & Lager</h1>
+        
+      </div>
+      <div class="hero-actions">
+        <span id="networkBadge" class="status-badge">Online</span>
+        <button id="installButton" class="button button-light button-small" type="button">App installieren</button>
+      </div>
+    </header>
+    <nav><button data-view="stock">Inventur</button><button data-view="jobs">Auftrag</button><button data-view="team">Team</button></nav>
+    <section id="stock">
+      <div class="topline"><h2>Bestände zählen</h2><button class="action" id="addItem">+ Artikel</button></div>
+      <div class="places"><button data-site="Zentrallager">Zentrallager</button><button data-site="Fahrzeug">Fahrzeug</button></div>
+      <div class="meter"><div><strong id="score"></strong><span id="percent"></span></div><progress id="progress"></progress><small id="sync"></small></div>
+      <div class="filters"><input id="query" type="search" placeholder="Artikel oder Nummer suchen" aria-label="Artikel suchen"><select id="category" aria-label="Warengruppe"></select><select id="filter" aria-label="Zählstatus"><option>Alle</option><option>Offen</option><option>Gezählt</option></select></div>
+      <div class="topline"><small id="hits"></small><button class="link" id="csv">Inventur als CSV ↓</button></div>
+      <div id="rows"></div>
+    </section>
+    <section id="team" class="card" hidden>
+      <h2>Teamzugang</h2><p id="teamInfo"></p>
+      <form id="login"><label>E-Mail<input id="mail" type="email" autocomplete="username" required></label><label>Passwort<input type="password" id="pass" autocomplete="current-password" required></label><button class="action">Anmelden</button></form>
+      <button id="leave" class="action" hidden>Abmelden</button>
+      <p>Nur Inventur und neue Artikel werden im Team geteilt. Auftragsentwürfe und Favoriten bleiben auf diesem Gerät.</p>
+    </section>
+    <div id="jobs" hidden>
+
+    <section class="card">
+      <div class="section-heading">
+        <div><h2>Auftrag</h2><p>Kopfdaten der Materialerfassung</p></div>
+      </div>
+      <div class="grid-two">
+        <label class="field"><span>Kunde</span><input id="customer" autocomplete="organization" placeholder="z. B. Mustermann GmbH"></label>
+        <label class="field"><span>Baustellenadresse</span><input id="project" autocomplete="street-address" placeholder="Straße, Hausnummer, Ort"></label>
+        <label class="field"><span>Monteur</span><input id="installer" autocomplete="name" placeholder="Name des Monteurs"></label>
+        <label class="field"><span>Datum</span><input id="captureDate" type="date"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <div><h2>Material hinzufügen</h2><p>Material wählen und gewünschte Menge eintragen</p></div>
+      </div>
+
+      <div class="subsection">
+        <div class="label-row"><span class="field-label">Favoriten</span></div>
+        <div id="favorites" class="chip-row"></div>
+      </div>
+
+      <label class="field"><span>Materialgruppe / Schnellfilter</span>
+        <select id="groupSelect"></select>
+      </label>
+
+      <div class="field autocomplete-wrap">
+        <span>Material / Artikel</span>
+        <input id="materialSearch" autocomplete="off" inputmode="search" placeholder="Material suchen – auch über alle Gruppen">
+        <div id="suggestions" class="suggestions" hidden></div>
+        <small>Die Suche berücksichtigt Kurzbezeichnung, lange Bezeichnung, Materialgruppe und Artikelnummer.</small>
+      </div>
+
+      <label id="customMaterialField" class="field" hidden><span>Eigene Materialbezeichnung</span><input id="customMaterial" placeholder="Eigene Materialbezeichnung"></label>
+
+      <div id="selectedInfo" class="selected-info" hidden>
+        <div><strong id="selectedUnit">Einheit: –</strong><span id="selectedGroup"></span></div>
+        <button id="favoriteButton" class="button button-outline button-small" type="button">☆ Als Favorit</button>
+      </div>
+
+      <div class="field"><span>Menge</span>
+        <div class="quantity-row">
+          <button id="minusButton" class="step-button" type="button">− 1</button>
+          <input id="quantity" class="quantity-input" inputmode="decimal" value="1" aria-label="Menge">
+          <button id="plusButton" class="step-button" type="button">+ 1</button>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <span class="field-label muted-label">Schnellauswahl</span>
+        <div id="quickQuantities" class="chip-row"></div>
+      </div>
+
+      <button id="addButton" class="button button-primary button-block" type="button">+ Position hinzufügen</button>
+    </section>
+
+    <section class="card">
+      <div class="section-heading section-heading-row">
+        <div><h2>Erfasste Positionen</h2><p>Kontrolle vor dem Export</p></div>
+        <span id="countBadge" class="count-badge">0 Positionen</span>
+      </div>
+      <div id="entries" class="entries"></div>
+    </section>
+
+    <section class="card action-card">
+      <div class="section-heading"><div><h2>Speichern & Export</h2><p>Entwurf sichern oder CSV weitergeben</p></div></div>
+      <button id="finalCheckButton" class="button button-primary button-block" type="button">Abschlussprüfung & CSV teilen / speichern</button>
+      <button id="saveButton" class="button button-soft button-block" type="button">Entwurf speichern</button>
+      <button id="newButton" class="button button-danger-outline button-block" type="button">Neue Erfassung</button>
+      <p class="helper-text">Die Erfassung wird automatisch lokal auf diesem Gerät gespeichert. Für den Export werden Kunde, Baustellenadresse, Monteur, Datum und Materialpositionen geprüft.</p>
+    </section>
+
+    </div>
+    <footer>Ollinger Materialerfassung · PWA</footer>
+  </main>
+
+  <dialog id="editor" class="modal">
+    <form class="modal-card" id="edit">
+      <div class="topline"><h2 id="editTitle"></h2><button type="button" class="link" id="cancel">Schließen</button></div>
+      <div id="newFields">
+        <details><summary>Foto auswerten</summary>
+          <p id="photoInfo"></p><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><button id="analyze" type="button" class="action">Bild zur Analyse senden</button><div id="suggest"></div>
+        </details>
+        <label>Bezeichnung<input id="itemName" maxlength="100"></label>
+        <label>Artikelnummer (optional)<input id="number" maxlength="80"></label>
+        <label>Warengruppe<input id="groupName" list="groups" maxlength="60"></label><datalist id="groups"></datalist>
+        <label>Einheit<select id="unit"><option>Stk</option><option>m</option></select></label>
+      </div>
+      <div id="countFields"><p id="detail"></p>
+        <label id="countLabel" for="amount"></label><input id="amount" inputmode="decimal" placeholder="0">
+        <label>Regal oder Fach<input id="bin" maxlength="60"></label>
+        <label>Gezählt von<input id="person" maxlength="60" autocomplete="off"></label>
+        <p>Gib den gesamten Bestand an diesem Ort ein. 0 bedeutet geprüft und leer.</p>
+      </div>
+      <p id="warning" role="alert"></p><button class="action" id="commit">Speichern</button>
+    </form>
+  </dialog>
+  <dialog id="finalDialog" class="modal">
+    <form method="dialog" class="modal-card">
+      <div class="modal-head"><div><p class="eyebrow dark">PRÜFUNG</p><h2>Abschlussprüfung</h2></div><button class="icon-button" value="cancel" aria-label="Schließen">×</button></div>
+      <div id="finalSummary" class="check-list"></div>
+      <div class="modal-actions">
+        <button class="button button-outline" value="cancel">Zurück</button>
+        <button id="exportButton" class="button button-primary" value="cancel" type="button">CSV teilen / speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="installDialog" class="modal">
+    <form method="dialog" class="modal-card">
+      <div class="modal-head"><div><p class="eyebrow dark">INSTALLATION</p><h2>Als App installieren</h2></div><button class="icon-button" value="cancel" aria-label="Schließen">×</button></div>
+      <p>Auf iPhone/iPad: Öffne das Teilen-Menü des Browsers und wähle <strong>„Zum Home-Bildschirm“</strong>. Danach startet die Materialerfassung wie eine App.</p>
+      <p>Auf Android kann je nach Browser zusätzlich direkt „App installieren“ angeboten werden.</p>
+      <div class="modal-actions"><button class="button button-primary" value="cancel">Verstanden</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script>window.MATERIALS = [
+  {
+    "id": "M001",
+    "name": "Aus/Wechsel-Schalter",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "MEG3116-0000",
+    "longName": "Aus/Wechselschalter",
+    "active": true
+  },
+  {
+    "id": "M002",
+    "name": "Kreuzschalter",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "MEG3117-0000",
+    "longName": "Kreuzschalter",
+    "active": true
+  },
+  {
+    "id": "M003",
+    "name": "Taster 1-fach (Schließer)",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "MEG3150-0000",
+    "longName": "Taster-Eins. Schließer",
+    "active": true
+  },
+  {
+    "id": "M004",
+    "name": "Serien-Schalter",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "MEG3115-0000",
+    "longName": "Serienschalter",
+    "active": true
+  },
+  {
+    "id": "M005",
+    "name": "Kontrollschalter Aus/Wechsel",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "MEG3106-0000",
+    "longName": "Aus/Wechsel-Kontrollschalter",
+    "active": true
+  },
+  {
+    "id": "M006",
+    "name": "Kontrollschalter Serie",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "MEG3105-0000",
+    "longName": "Serien-Kontroll- Schalter",
+    "active": true
+  },
+  {
+    "id": "M007",
+    "name": "Rollladenschalter",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "MEG3715-0000",
+    "longName": "Rollladenschalter",
+    "active": true
+  },
+  {
+    "id": "M008",
+    "name": "Relais-Einsatz",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "MEG5161-0000",
+    "longName": "Relais-Schalt-Einsatz",
+    "active": true
+  },
+  {
+    "id": "M009",
+    "name": "ARGUS 180 UP Sensor",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "MEG5711-0319",
+    "longName": "ARGUS 180 UP Sensor- Modul m.Schalter",
+    "active": true
+  },
+  {
+    "id": "M010",
+    "name": "Schuko UP",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "MEG2301-0319",
+    "longName": "Schukosteckdose",
+    "active": true
+  },
+  {
+    "id": "M011",
+    "name": "Raumthermostat UP 230 V",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "536302",
+    "longName": "Raumtemp.Regl.-Ein- satz m.Schalter AC 230V",
+    "active": true
+  },
+  {
+    "id": "M012",
+    "name": "UAE-Dose 1-fach A1",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "GMKSRJ45C6A1",
+    "longName": "UAE Netzwerkdose 1fach",
+    "active": true
+  },
+  {
+    "id": "M013",
+    "name": "UAE-Dose 1-fach A2",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "GMKSRJ45C6A2",
+    "longName": "UAE Netzwerkdose 1fach",
+    "active": true
+  },
+  {
+    "id": "M014",
+    "name": "SAT-Dose 3-Loch",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "GUT300",
+    "longName": "SAT-Stichdose 3 Loch",
+    "active": true
+  },
+  {
+    "id": "M015",
+    "name": "Außensteckdose Aquadesign",
+    "unit": "Stk",
+    "group": "UP-Schalter & Steckdosen",
+    "articleNumber": "MEG2310-7219",
+    "longName": "Aquadesign Steckdose Außen",
+    "active": true
+  },
+  {
+    "id": "M016",
+    "name": "Rahmen 1-fach",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "478119",
+    "longName": "Rahmen 1 fach",
+    "active": true
+  },
+  {
+    "id": "M017",
+    "name": "Rahmen 2-fach",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "478219",
+    "longName": "Rahmen 2 fach",
+    "active": true
+  },
+  {
+    "id": "M018",
+    "name": "Rahmen 3-fach",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "478319",
+    "longName": "Rahmen 3 fach",
+    "active": true
+  },
+  {
+    "id": "M019",
+    "name": "Rahmen 4-fach",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "478419",
+    "longName": "Rahmen 4 fach",
+    "active": true
+  },
+  {
+    "id": "M020",
+    "name": "Rahmen 5-fach",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "478519",
+    "longName": "Rahmen 5 fach",
+    "active": true
+  },
+  {
+    "id": "M021",
+    "name": "Wippe",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "432119",
+    "longName": "Wippe",
+    "active": true
+  },
+  {
+    "id": "M022",
+    "name": "Wippe Serie",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "432519",
+    "longName": "Wippe f.Serienschalter",
+    "active": true
+  },
+  {
+    "id": "M023",
+    "name": "Wippe Kontrollfenster",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "436019",
+    "longName": "Wippe m.Kontrollfenster",
+    "active": true
+  },
+  {
+    "id": "M024",
+    "name": "Doppelwippe Kontrollfenster",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "MEG3420-0319",
+    "longName": "Doppelwippe m.Kontrollfenster",
+    "active": true
+  },
+  {
+    "id": "M025",
+    "name": "Wippe Rollladen",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "432419",
+    "longName": "Wippe f.Rollladenschalter/ taster",
+    "active": true
+  },
+  {
+    "id": "M026",
+    "name": "Zentralplatte Raumthermostat",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "534819",
+    "longName": "Zentr.pl.f.RTR-Eins.m.Schalter",
+    "active": true
+  },
+  {
+    "id": "M027",
+    "name": "Zentralplatte UAE 1-fach",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "296219",
+    "longName": "Zentr.pl.f.UAE- Eins.1f",
+    "active": true
+  },
+  {
+    "id": "M028",
+    "name": "Zentralplatte UAE 2-fach",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "296119",
+    "longName": "Zentr.pl.f.UAE- Eins.2f",
+    "active": true
+  },
+  {
+    "id": "M029",
+    "name": "Zentralplatte Antenne",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "296719",
+    "longName": "Zentr.pl.f.Antennen-Steckd.",
+    "active": true
+  },
+  {
+    "id": "M030",
+    "name": "Blindabdeckung",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "391619",
+    "longName": "Blindabdeckung",
+    "active": true
+  },
+  {
+    "id": "M031",
+    "name": "Zentralplatte Leitungsauslass",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "296319",
+    "longName": "Zentr.pl.Leitungsauslass",
+    "active": true
+  },
+  {
+    "id": "M032",
+    "name": "AP-Gehäuse 1-fach",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "512119",
+    "longName": "AP Gehäuse 1fach",
+    "active": true
+  },
+  {
+    "id": "M033",
+    "name": "AP-Gehäuse 2-fach",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "512219",
+    "longName": "AP Gehäuse 2fach",
+    "active": true
+  },
+  {
+    "id": "M034",
+    "name": "AP-Gehäuse 3-fach",
+    "unit": "Stk",
+    "group": "Rahmen & Abdeckungen",
+    "articleNumber": "512319",
+    "longName": "AP Gehäuse 3fach",
+    "active": true
+  },
+  {
+    "id": "M035",
+    "name": "UP-Schalterdose tief, luftdicht",
+    "unit": "Stk",
+    "group": "UP-Dosen",
+    "articleNumber": "1555-21",
+    "longName": "UP-Schalterdose tief (Luftdicht)",
+    "active": true
+  },
+  {
+    "id": "M036",
+    "name": "UP-Elektronikdose, luftdicht",
+    "unit": "Stk",
+    "group": "UP-Dosen",
+    "articleNumber": "1068-21",
+    "longName": "UP-Elektronic Dose (Luftdicht)",
+    "active": true
+  },
+  {
+    "id": "M037",
+    "name": "HW-Verbindungsdose tief, luftdicht",
+    "unit": "Stk",
+    "group": "UP-Dosen",
+    "articleNumber": "9264-22",
+    "longName": "HW-Verbindungsdose tief (Luftdicht)",
+    "active": true
+  },
+  {
+    "id": "M038",
+    "name": "HW-Elektronikdose, luftdicht",
+    "unit": "Stk",
+    "group": "UP-Dosen",
+    "articleNumber": "9268-94",
+    "longName": "HW-Electronic Dose (Luftdicht)",
+    "active": true
+  },
+  {
+    "id": "M039",
+    "name": "Kupa-Rohr M20",
+    "unit": "m",
+    "group": "AP-Installation",
+    "articleNumber": "9710220",
+    "longName": "Kupa-Rohr M20",
+    "active": true
+  },
+  {
+    "id": "M040",
+    "name": "Kupa-Rohr M25",
+    "unit": "m",
+    "group": "AP-Installation",
+    "articleNumber": "9710225",
+    "longName": "Kupa-Rohr M25",
+    "active": true
+  },
+  {
+    "id": "M041",
+    "name": "Kupa-Rohr M32",
+    "unit": "m",
+    "group": "AP-Installation",
+    "articleNumber": "9710232",
+    "longName": "Kupa-Rohr M32",
+    "active": true
+  },
+  {
+    "id": "M042",
+    "name": "Kupa-Rohr M40",
+    "unit": "m",
+    "group": "AP-Installation",
+    "articleNumber": "9710040",
+    "longName": "Kupa-Rohr M40",
+    "active": true
+  },
+  {
+    "id": "M043",
+    "name": "Aquastar Aus/Wechsel",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "MEG3116-8029",
+    "longName": "Aus/Wechselschalter (AQUASTAR)",
+    "active": true
+  },
+  {
+    "id": "M044",
+    "name": "Aquastar Wechsel + Schuko",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "MEG3495-8029",
+    "longName": "Kombination Wechsel/Steckdose AQUASTAR",
+    "active": true
+  },
+  {
+    "id": "M045",
+    "name": "Aquastar Schuko",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "MEG2301-8029",
+    "longName": "Schukosteckdose AQUASTAR",
+    "active": true
+  },
+  {
+    "id": "M046",
+    "name": "Aquastar Doppel-Schuko",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "MEG2321-8029",
+    "longName": "Schukodoppelsteckdose AQUASTAR",
+    "active": true
+  },
+  {
+    "id": "M047",
+    "name": "CEE 16A AP IP44",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "Mennekes 31",
+    "longName": "AP CEE 16A Wandsteckdose IP44",
+    "active": true
+  },
+  {
+    "id": "M048",
+    "name": "Abzweigkasten 80×43×36 IP54",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "900433",
+    "longName": "AP-Abzweigkasten 80x43x36,2 mm IP54",
+    "active": true
+  },
+  {
+    "id": "M049",
+    "name": "Abzweigkasten 85×85×40 IP54",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "900435",
+    "longName": "AP-Abzweigkasten 85x85x40 mm IP54",
+    "active": true
+  },
+  {
+    "id": "M050",
+    "name": "Abzweigkasten 100×100×40 IP54",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "900436",
+    "longName": "AP-Abzweigkasten 100x100x40 mm IP54",
+    "active": true
+  },
+  {
+    "id": "M051",
+    "name": "Abox 160 / 16 mm²",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "",
+    "longName": "Abox 160-16²",
+    "active": true
+  },
+  {
+    "id": "M052",
+    "name": "Abzweigdose 130×85×37 IP54",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "33391601",
+    "longName": "Abzweigdose leer grau IP54 130x85x37mm",
+    "active": true
+  },
+  {
+    "id": "M053",
+    "name": "Kleinverteiler AP 2R / 24TE",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "VA24CN",
+    "longName": "AP Kleinverteiler 2-reihig 24 PLE ohne Tür, bis 63A",
+    "active": true
+  },
+  {
+    "id": "M054",
+    "name": "Tür für VA24CN",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "VA24T",
+    "longName": "Stahlblech-Tür 2-reihig für VA24CN",
+    "active": true
+  },
+  {
+    "id": "M055",
+    "name": "Kleinverteiler AP 3R / 36TE",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "VA36CN",
+    "longName": "AP Kleinverteiler 3-reihig 36 PLE ohne Tür, bis 63A",
+    "active": true
+  },
+  {
+    "id": "M056",
+    "name": "Tür für VA36CN",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "VA36T",
+    "longName": "Stahlblech-Tür 3-reihig für VA36CN",
+    "active": true
+  },
+  {
+    "id": "M057",
+    "name": "110x60 Kabelkanal",
+    "unit": "m",
+    "group": "AP-Installation",
+    "articleNumber": "",
+    "longName": "OBO Kabelkanal 110x60",
+    "active": true
+  },
+  {
+    "id": "M058",
+    "name": "60x40 Kabelkanal",
+    "unit": "m",
+    "group": "AP-Installation",
+    "articleNumber": "",
+    "longName": "OBO Kabelkanal 60x40",
+    "active": true
+  },
+  {
+    "id": "M059",
+    "name": "110x60 Kabelkanaldeckel",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "",
+    "longName": "OBO Kabelkanaldeckel 110x60",
+    "active": true
+  },
+  {
+    "id": "M060",
+    "name": "60x40 Kabelkanaldeckel",
+    "unit": "Stk",
+    "group": "AP-Installation",
+    "articleNumber": "",
+    "longName": "OBO Kabelkanaldeckel 60x40",
+    "active": true
+  },
+  {
+    "id": "M061",
+    "name": "NYM-J 3×1,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYM-J 3x1,5²",
+    "active": true
+  },
+  {
+    "id": "M062",
+    "name": "NYM-J 5×1,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYM-J 5x1,5²",
+    "active": true
+  },
+  {
+    "id": "M063",
+    "name": "NYM-J 7×1,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYM-J 7x1,5²",
+    "active": true
+  },
+  {
+    "id": "M064",
+    "name": "NYM-J 3×2,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYM-J 3x2,5²",
+    "active": true
+  },
+  {
+    "id": "M065",
+    "name": "NYM-J 5×2,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYM-J 5x2,5²",
+    "active": true
+  },
+  {
+    "id": "M066",
+    "name": "NYM-J 5×4 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYM-J 5x4²",
+    "active": true
+  },
+  {
+    "id": "M067",
+    "name": "NYM-J 5×6 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYM-J 5x6²",
+    "active": true
+  },
+  {
+    "id": "M068",
+    "name": "NYM-J 5×10 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYM-J 5x10²",
+    "active": true
+  },
+  {
+    "id": "M069",
+    "name": "NYM-J 5×16 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYM-J 5x16²",
+    "active": true
+  },
+  {
+    "id": "M070",
+    "name": "NYM-J 5×25 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYM-J 5x25²",
+    "active": true
+  },
+  {
+    "id": "M071",
+    "name": "NYM-J 1×6 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYM-J 1x6²",
+    "active": true
+  },
+  {
+    "id": "M072",
+    "name": "NYM-J 1×10 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYM-J 1x10²",
+    "active": true
+  },
+  {
+    "id": "M073",
+    "name": "NYM-J 1×16 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYM-J 1x16²",
+    "active": true
+  },
+  {
+    "id": "M074",
+    "name": "YSLY-JZ 4×0,75 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "YSLY-JZ 4x0,75 qmm",
+    "active": true
+  },
+  {
+    "id": "M075",
+    "name": "YSLY-JZ 3×1,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "YSLY-JZ 3x1,5 qmm",
+    "active": true
+  },
+  {
+    "id": "M076",
+    "name": "YSLY-JZ 5×1,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "YSLY-JZ 5x1,5 qmm",
+    "active": true
+  },
+  {
+    "id": "M077",
+    "name": "YSLY-JZ 7×1,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "YSLY-JZ 7x1,5 qmm",
+    "active": true
+  },
+  {
+    "id": "M078",
+    "name": "YSLY-JZ 3×2,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "YSLY-JZ 3x2,5 qmm",
+    "active": true
+  },
+  {
+    "id": "M079",
+    "name": "YSLY-JZ 5×2,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "YSLY-JZ 5x2,5 qmm",
+    "active": true
+  },
+  {
+    "id": "M080",
+    "name": "YSLY-JZ 5×6 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "YSLY-JZ 5x6 qmm",
+    "active": true
+  },
+  {
+    "id": "M081",
+    "name": "NYY-J 3×1,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYY-J 3x1,5²",
+    "active": true
+  },
+  {
+    "id": "M082",
+    "name": "NYY-J 5×1,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYY-J 5x1,5²",
+    "active": true
+  },
+  {
+    "id": "M083",
+    "name": "NYY-J 3×2,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYY-J 3x2,5²",
+    "active": true
+  },
+  {
+    "id": "M084",
+    "name": "NYY-J 5×2,5 mm²",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "NYY-J 5x2,5²",
+    "active": true
+  },
+  {
+    "id": "M085",
+    "name": "J-Y(ST)Y 2×2×0,8 mm",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "J-Y(ST)Y 2x2x0,8mm",
+    "active": true
+  },
+  {
+    "id": "M086",
+    "name": "J-Y(ST)Y 4×2×0,8 mm",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "J-Y(ST)Y 4x2x0,8mm",
+    "active": true
+  },
+  {
+    "id": "M087",
+    "name": "CAT7/7A Datenkabel Simplex",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "QTGLANC7A1RSX",
+    "longName": "LAN CAT.7 / CAT.7A Datenkabel Simplex",
+    "active": true
+  },
+  {
+    "id": "M088",
+    "name": "CAT7/7A Datenkabel Duplex",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "QTGLANC7A1RDX",
+    "longName": "LAN CAT.7 / CAT.7A Datenkabel Duplex",
+    "active": true
+  },
+  {
+    "id": "M089",
+    "name": "CAT7 Patchkabel",
+    "unit": "Stk",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "",
+    "longName": "LAN CAT.7 Patchkabel",
+    "active": true
+  },
+  {
+    "id": "M090",
+    "name": "Fby-El-F M20 schwarz",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "26210020",
+    "longName": "Fby-El-F 20 Sw Kunststoffrohr",
+    "active": true
+  },
+  {
+    "id": "M091",
+    "name": "Fby-El-F M25 schwarz",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "26210025",
+    "longName": "Fby-El-F 25 Sw Kunststoffrohr",
+    "active": true
+  },
+  {
+    "id": "M092",
+    "name": "Fby-El-F M32 schwarz",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "26210032",
+    "longName": "Fby-El-F 32 Sw Kunststoffrohr",
+    "active": true
+  },
+  {
+    "id": "M093",
+    "name": "Fby-El-F M40 schwarz",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "26210040",
+    "longName": "Fby-El-F 40 Sw Kunststoffrohr",
+    "active": true
+  },
+  {
+    "id": "M094",
+    "name": "Leerrohr M25 + Zugdraht",
+    "unit": "m",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "DX20525R",
+    "longName": "Leerrohr M25 m. Zugdraht dunkelgrau",
+    "active": true
+  },
+  {
+    "id": "M095",
+    "name": "Schuko-Anschlussleitung 3 m",
+    "unit": "Stk",
+    "group": "Kabel & Leitungen",
+    "articleNumber": "YCDAX23M",
+    "longName": "Anschlussleitung Schuko 3m H05VV-F 3G1,5",
+    "active": true
+  },
+  {
+    "id": "M096",
+    "name": "Hauptschalter",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9981062",
+    "longName": "Hauptschalter",
+    "active": true
+  },
+  {
+    "id": "M097",
+    "name": "D02-Lasttrenner 63A 3P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "2CDE103001R1901",
+    "longName": "Lasttrennschalter D02 63A 3pol",
+    "active": true
+  },
+  {
+    "id": "M098",
+    "name": "D02-Sicherung 35A",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "35NZ02",
+    "longName": "D02 Sicherung 35A",
+    "active": true
+  },
+  {
+    "id": "M099",
+    "name": "Überspannungsschutz Typ 2",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "952400",
+    "longName": "Überspannungsschutz Typ 2 für UV",
+    "active": true
+  },
+  {
+    "id": "M100",
+    "name": "Phasenschiene 3P / 12TE",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "EV-S G 3.12.120",
+    "longName": "Phasenschiene. f.LS 3-phasig 12 Module",
+    "active": true
+  },
+  {
+    "id": "M101",
+    "name": "Phasenschiene 1 FI + 8 LS",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "EV-SG3.11.120",
+    "longName": "Phasenschiene 120A für 1x FI und 8x, N-Links",
+    "active": true
+  },
+  {
+    "id": "M102",
+    "name": "FI 40A / 30mA 4P Typ A",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9134901",
+    "longName": "FI Schutzschalter 40A/30mA Typ A (4 Polig)",
+    "active": true
+  },
+  {
+    "id": "M103",
+    "name": "FI/LS 16A / 30mA 2P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9932104",
+    "longName": "FI LS 16A/30mA (2 Polig)",
+    "active": true
+  },
+  {
+    "id": "M104",
+    "name": "LS B6 1P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916019",
+    "longName": "LS B6 (1 Polig)",
+    "active": true
+  },
+  {
+    "id": "M105",
+    "name": "LS B10 1P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916021",
+    "longName": "LS B10 (1 Polig)",
+    "active": true
+  },
+  {
+    "id": "M106",
+    "name": "LS B16 1P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916023",
+    "longName": "LS B16 (1 Polig)",
+    "active": true
+  },
+  {
+    "id": "M107",
+    "name": "LS B6 3P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916109",
+    "longName": "LS B6 (3 Polig)",
+    "active": true
+  },
+  {
+    "id": "M108",
+    "name": "LS B10 3P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9914111",
+    "longName": "LS B10 (3 Polig)",
+    "active": true
+  },
+  {
+    "id": "M109",
+    "name": "LS B16 3P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916113",
+    "longName": "LS B16 (3 Polig)",
+    "active": true
+  },
+  {
+    "id": "M110",
+    "name": "LS B20 3P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916114",
+    "longName": "LS B20 (3 Polig)",
+    "active": true
+  },
+  {
+    "id": "M111",
+    "name": "LS B25 3P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916115",
+    "longName": "LS B25 (3 Polig)",
+    "active": true
+  },
+  {
+    "id": "M112",
+    "name": "LS B32 3P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916116",
+    "longName": "LS B32 (3 Polig)",
+    "active": true
+  },
+  {
+    "id": "M113",
+    "name": "LS C6 1P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916199",
+    "longName": "LS C6 (1 Polig)",
+    "active": true
+  },
+  {
+    "id": "M114",
+    "name": "LS C10 1P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916201",
+    "longName": "LS C10 (1 Polig)",
+    "active": true
+  },
+  {
+    "id": "M115",
+    "name": "LS C16 1P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916203",
+    "longName": "LS C16 (1 Polig)",
+    "active": true
+  },
+  {
+    "id": "M116",
+    "name": "LS C6 3P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916289",
+    "longName": "LS C6 (3 Polig)",
+    "active": true
+  },
+  {
+    "id": "M117",
+    "name": "LS C10 3P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916291",
+    "longName": "LS C10 (3 Polig)",
+    "active": true
+  },
+  {
+    "id": "M118",
+    "name": "LS C16 3P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916293",
+    "longName": "LS C16 (3 Polig)",
+    "active": true
+  },
+  {
+    "id": "M119",
+    "name": "LS C20 3P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916294",
+    "longName": "LS C20 (3 Polig)",
+    "active": true
+  },
+  {
+    "id": "M120",
+    "name": "LS C25 3P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916295",
+    "longName": "LS C25 (3 Polig)",
+    "active": true
+  },
+  {
+    "id": "M121",
+    "name": "LS C32 3P",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "9916296",
+    "longName": "LS C32 (3 Polig)",
+    "active": true
+  },
+  {
+    "id": "M122",
+    "name": "Klemmstein 5P / 25 mm²",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "4920157",
+    "longName": "Klemmstein 5-pol bis 25mm²",
+    "active": true
+  },
+  {
+    "id": "M123",
+    "name": "Klemmstein 5P / 35 mm²",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "4920158",
+    "longName": "Klemmstein 5-pol bis 35mm²",
+    "active": true
+  },
+  {
+    "id": "M124",
+    "name": "Klemmstein 1P / 25 mm² (2×2)",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "2080136",
+    "longName": "Klemmstein 1-pol bis 25mm² (2x2)",
+    "active": true
+  },
+  {
+    "id": "M125",
+    "name": "Klemmstein 1P / 35 mm² (2×2)",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "2080142",
+    "longName": "Klemmstein 1-pol bis 35mm² (2x2)",
+    "active": true
+  },
+  {
+    "id": "M126",
+    "name": "Blindstreifen",
+    "unit": "Stk",
+    "group": "Schutzgeräte & REG",
+    "articleNumber": "S35S",
+    "longName": "Blindstreifen",
+    "active": true
+  },
+  {
+    "id": "M127",
+    "name": "DEHN Kombiableiter",
+    "unit": "Stk",
+    "group": "Zählerschrank",
+    "articleNumber": "",
+    "longName": "Dehn Kombiableiter",
+    "active": true
+  },
+  {
+    "id": "M128",
+    "name": "DEHN Anschlussleitung",
+    "unit": "Stk",
+    "group": "Zählerschrank",
+    "articleNumber": "",
+    "longName": "Dehn Anschlussleitung",
+    "active": true
+  },
+  {
+    "id": "M129",
+    "name": "Hager Bestückungspaket",
+    "unit": "Stk",
+    "group": "Zählerschrank",
+    "articleNumber": "",
+    "longName": "Hager Bestückungspaket",
+    "active": true
+  },
+  {
+    "id": "M130",
+    "name": "Hager Patchkabel",
+    "unit": "Stk",
+    "group": "Zählerschrank",
+    "articleNumber": "",
+    "longName": "Hager Patchkabel",
+    "active": true
+  },
+  {
+    "id": "M131",
+    "name": "Hager LAN-Buchse",
+    "unit": "Stk",
+    "group": "Zählerschrank",
+    "articleNumber": "",
+    "longName": "Hager LAN Buchse",
+    "active": true
+  },
+  {
+    "id": "M132",
+    "name": "BKE Datenschnittstelle",
+    "unit": "Stk",
+    "group": "Zählerschrank",
+    "articleNumber": "",
+    "longName": "BKE Datenschnittstelle",
+    "active": true
+  },
+  {
+    "id": "M133",
+    "name": "Hager SLS-Schalter",
+    "unit": "Stk",
+    "group": "Zählerschrank",
+    "articleNumber": "",
+    "longName": "Hager SLS Schalter",
+    "active": true
+  },
+  {
+    "id": "M134",
+    "name": "PV-Kabel 6 mm² schwarz",
+    "unit": "m",
+    "group": "PV",
+    "articleNumber": "",
+    "longName": "PV-Kabel 6 mm² schwarz",
+    "active": true
+  },
+  {
+    "id": "M135",
+    "name": "MC4-Stecker",
+    "unit": "Stk",
+    "group": "PV",
+    "articleNumber": "",
+    "longName": "MC4-Stecker",
+    "active": true
+  },
+  {
+    "id": "M136",
+    "name": "MC4-Kupplung",
+    "unit": "Stk",
+    "group": "PV",
+    "articleNumber": "",
+    "longName": "MC4-Kupplung",
+    "active": true
+  },
+  {
+    "id": "M137",
+    "name": "PV-Dachhaken",
+    "unit": "Stk",
+    "group": "PV",
+    "articleNumber": "",
+    "longName": "Dachhaken",
+    "active": true
+  },
+  {
+    "id": "M138",
+    "name": "PV-Schiene",
+    "unit": "Stk",
+    "group": "PV",
+    "articleNumber": "",
+    "longName": "PV Schiene",
+    "active": true
+  },
+  {
+    "id": "M139",
+    "name": "PV-Endklemme",
+    "unit": "Stk",
+    "group": "PV",
+    "articleNumber": "",
+    "longName": "Endklemmen",
+    "active": true
+  },
+  {
+    "id": "M140",
+    "name": "PV-Mittelklemme",
+    "unit": "Stk",
+    "group": "PV",
+    "articleNumber": "",
+    "longName": "Mittelklemmen",
+    "active": true
+  },
+  {
+    "id": "M141",
+    "name": "Potentialausgleichsschiene",
+    "unit": "Stk",
+    "group": "Sonstiges",
+    "articleNumber": "",
+    "longName": "Potentialausgleichsschiene",
+    "active": true
+  },
+  {
+    "id": "M142",
+    "name": "Lan Stecker Tecget",
+    "unit": "Stk",
+    "group": "Sonstiges",
+    "articleNumber": "",
+    "longName": "Lan Stecker Tecget",
+    "active": true
+  },
+  {
+    "id": "custom",
+    "name": "Sonstiges / freie Eingabe",
+    "unit": "Stk",
+    "group": "Allgemein",
+    "active": true
+  }
+];
+</script>
+  <script>window.teamConfig = {url:'',key:'',photo:false};</script>
+  <script>(() => {
+  'use strict';
+
+  const ALL_GROUPS = 'Alle Materialgruppen';
+  const CUSTOM_ITEM = 'Sonstiges / freie Eingabe';
+  const QUANTITIES = [1,2,3,4,6,10,20,30];
+  const materials = (window.MATERIALS || []).filter(x => x.active !== false);
+  const byName = new Map(materials.map(x => [x.name.toLocaleLowerCase('de-DE'), x]));
+  const groups = [...new Set(materials.map(x => x.group))];
+
+  const $ = id => document.getElementById(id);
+  const els = {
+    customer: $('customer'), project: $('project'), installer: $('installer'), captureDate: $('captureDate'),
+    groupSelect: $('groupSelect'), materialSearch: $('materialSearch'), suggestions: $('suggestions'),
+    customMaterialField: $('customMaterialField'), customMaterial: $('customMaterial'), selectedInfo: $('selectedInfo'),
+    selectedUnit: $('selectedUnit'), selectedGroup: $('selectedGroup'), favoriteButton: $('favoriteButton'),
+    quantity: $('quantity'), minusButton: $('minusButton'), plusButton: $('plusButton'), quickQuantities: $('quickQuantities'),
+    addButton: $('addButton'), favorites: $('favorites'), entries: $('entries'), countBadge: $('countBadge'),
+    saveButton: $('saveButton'), newButton: $('newButton'), finalCheckButton: $('finalCheckButton'),
+    finalDialog: $('finalDialog'), finalSummary: $('finalSummary'), exportButton: $('exportButton'),
+    installButton: $('installButton'), installDialog: $('installDialog'), toast: $('toast'), networkBadge: $('networkBadge')
+  };
+
+  let entries = [];
+  let favorites = new Set();
+  let selectedItem = null;
+  let installPrompt = null;
+  let toastTimer = null;
+
+  function todayISO(){
+    const d=new Date(); const off=d.getTimezoneOffset();
+    return new Date(d.getTime()-off*60000).toISOString().slice(0,10);
+  }
+
+  function toGermanDate(iso){
+    if(!iso) return '';
+    const [y,m,d]=iso.split('-'); return y&&m&&d ? `${d}.${m}.${y}` : iso;
+  }
+
+  function showToast(message){
+    clearTimeout(toastTimer); els.toast.textContent=message; els.toast.hidden=false;
+    toastTimer=setTimeout(()=>els.toast.hidden=true,2400);
+  }
+
+  function normalizeQuantity(raw){
+    const value=Number(String(raw).trim().replace(',','.'));
+    if(!Number.isFinite(value)||value<=0) return null;
+    return String(Number(value.toFixed(3))).replace('.',',');
+  }
+
+  function quantityNumber(raw){ return Number(String(raw).replace(',','.')) || 0; }
+  function formatQuantity(n){ return String(Number(Number(n).toFixed(3))).replace('.',','); }
+
+  function saveState(showMessage=false){
+    const state={
+      customer:els.customer.value, project:els.project.value, installer:els.installer.value,
+      date:els.captureDate.value, entries
+    };
+    localStorage.setItem('ollinger_material_capture_v1',JSON.stringify(state));
+    localStorage.setItem('ollinger_material_favorites_v1',JSON.stringify([...favorites]));
+    if(showMessage) showToast('Entwurf auf diesem Gerät gespeichert');
+  }
+
+  function loadState(){
+    try{
+      const state=JSON.parse(localStorage.getItem('ollinger_material_capture_v1')||'null');
+      if(state){
+        els.customer.value=state.customer||''; els.project.value=state.project||''; els.installer.value=state.installer||'';
+        els.captureDate.value=state.date||todayISO(); entries=Array.isArray(state.entries)?state.entries:[];
+      } else els.captureDate.value=todayISO();
+    }catch{ els.captureDate.value=todayISO(); entries=[]; }
+    try{ favorites=new Set(JSON.parse(localStorage.getItem('ollinger_material_favorites_v1')||'[]')); }catch{ favorites=new Set(); }
+    const valid=new Set(materials.map(x=>x.name)); favorites=new Set([...favorites].filter(x=>valid.has(x)));
+  }
+
+  function catalogItemForName(name){ return byName.get(String(name||'').trim().toLocaleLowerCase('de-DE')) || null; }
+
+  function renderGroups(){
+    els.groupSelect.innerHTML='';
+    [ALL_GROUPS,...groups].forEach(g=>{ const o=document.createElement('option'); o.value=g; o.textContent=g; els.groupSelect.appendChild(o); });
+  }
+
+  function searchMaterials(term=''){
+    const q=term.trim().toLocaleLowerCase('de-DE'); const group=els.groupSelect.value||ALL_GROUPS;
+    let list=materials.filter(x=>group===ALL_GROUPS||x.group===group);
+    if(q){
+      // Search globally once the user types, matching the Android behavior.
+      list=materials.filter(x=>[x.name,x.longName,x.group,x.articleNumber].some(v=>String(v||'').toLocaleLowerCase('de-DE').includes(q)));
+    }
+    return list.slice(0,60);
+  }
+
+  function renderSuggestions(){
+    const list=searchMaterials(els.materialSearch.value);
+    els.suggestions.innerHTML='';
+    if(!list.length){ els.suggestions.hidden=true; return; }
+    list.forEach(item=>{
+      const b=document.createElement('button'); b.type='button'; b.className='suggestion';
+      const strong=document.createElement('strong'); strong.textContent=item.name;
+      const meta=document.createElement('span'); meta.textContent=`${item.group} · ${item.unit}${item.articleNumber?` · ${item.articleNumber}`:''}`;
+      b.append(strong,meta); b.addEventListener('click',()=>selectMaterial(item)); els.suggestions.appendChild(b);
+    });
+    els.suggestions.hidden=false;
+  }
+
+  function selectMaterial(item){
+    selectedItem=item; els.materialSearch.value=item.name; els.suggestions.hidden=true;
+    els.selectedInfo.hidden=false; els.selectedUnit.textContent=`Einheit: ${item.unit}`; els.selectedGroup.textContent=item.group;
+    const custom=item.name===CUSTOM_ITEM; els.customMaterialField.hidden=!custom;
+    if(!custom) els.customMaterial.value='';
+    els.favoriteButton.hidden=custom; updateFavoriteButton();
+  }
+
+  function clearMaterialSelection(){
+    selectedItem=null; els.materialSearch.value=''; els.customMaterial.value=''; els.customMaterialField.hidden=true;
+    els.selectedInfo.hidden=true; els.suggestions.hidden=true; els.quantity.value='1';
+  }
+
+  function updateFavoriteButton(){
+    if(!selectedItem||selectedItem.name===CUSTOM_ITEM) return;
+    els.favoriteButton.textContent=favorites.has(selectedItem.name)?'★ Favorit entfernen':'☆ Als Favorit';
+  }
+
+  function toggleFavorite(){
+    if(!selectedItem||selectedItem.name===CUSTOM_ITEM) return;
+    if(favorites.has(selectedItem.name)){ favorites.delete(selectedItem.name); showToast('Favorit entfernt'); }
+    else{ favorites.add(selectedItem.name); showToast('Als Favorit gespeichert'); }
+    updateFavoriteButton(); renderFavorites(); saveState();
+  }
+
+  function renderFavorites(){
+    els.favorites.innerHTML='';
+    const list=materials.filter(x=>favorites.has(x.name));
+    if(!list.length){ const p=document.createElement('div'); p.className='empty-chip'; p.textContent='Noch keine Favoriten. Material auswählen und ☆ Als Favorit antippen.'; els.favorites.appendChild(p); return; }
+    list.forEach(item=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=`★ ${item.name}`; b.addEventListener('click',()=>selectMaterial(item)); els.favorites.appendChild(b); });
+  }
+
+  function adjustMainQuantity(delta){
+    const current=quantityNumber(els.quantity.value)||1; const next=current+delta;
+    if(next<=0){ showToast('Die Menge muss größer als 0 bleiben'); return; }
+    els.quantity.value=formatQuantity(next);
+  }
+
+  function addEntry(){
+    const typed=els.materialSearch.value.trim();
+    if(!selectedItem || selectedItem.name!==typed){
+      const found=catalogItemForName(typed); if(found) selectedItem=found;
+    }
+    if(!selectedItem){ showToast('Bitte Material aus der Liste auswählen'); els.materialSearch.focus(); renderSuggestions(); return; }
+    let materialName=selectedItem.name;
+    const custom=selectedItem.name===CUSTOM_ITEM;
+    if(custom){ materialName=els.customMaterial.value.trim(); if(!materialName){ showToast('Bitte eigene Materialbezeichnung eingeben'); els.customMaterial.focus(); return; } }
+    const qty=normalizeQuantity(els.quantity.value); if(!qty){ showToast('Bitte eine Menge größer als 0 eingeben'); els.quantity.focus(); return; }
+    const existing=entries.find(x=>x.group.toLocaleLowerCase('de-DE')===selectedItem.group.toLocaleLowerCase('de-DE') && x.material.toLocaleLowerCase('de-DE')===materialName.toLocaleLowerCase('de-DE') && x.unit.replace("Stück","Stk").toLocaleLowerCase('de-DE')===selectedItem.unit.toLocaleLowerCase('de-DE'));
+    if(existing){ existing.quantity=formatQuantity(quantityNumber(existing.quantity)+quantityNumber(qty)); showToast(`Bereits vorhanden – Menge auf ${existing.quantity} ${existing.unit} erhöht`); }
+    else entries.push({ group:selectedItem.group, material:materialName, unit:selectedItem.unit, quantity:qty, catalogName:custom?null:selectedItem.name });
+    clearMaterialSelection(); renderEntries(); saveState();
+  }
+
+  function updateEntryQuantity(index,value){
+    const normalized=normalizeQuantity(value); if(!normalized){ renderEntries(); showToast('Menge muss größer als 0 sein'); return; }
+    entries[index].quantity=normalized; renderEntries(); saveState();
+  }
+
+  function stepEntry(index,delta){
+    const next=quantityNumber(entries[index].quantity)+delta; if(next<=0){ showToast('Die Menge muss größer als 0 bleiben'); return; }
+    entries[index].quantity=formatQuantity(next); renderEntries(); saveState();
+  }
+
+  function renderEntries(){
+    els.entries.innerHTML=''; els.countBadge.textContent=entries.length===1?'1 Position':`${entries.length} Positionen`;
+    if(!entries.length){ const p=document.createElement('div'); p.className='empty-state'; p.textContent='Noch kein Material erfasst. Füge oben die erste Position hinzu.'; els.entries.appendChild(p); return; }
+    entries.forEach((entry,index)=>{
+      const card=document.createElement('article'); card.className='entry';
+      const head=document.createElement('div'); head.className='entry-head';
+      const info=document.createElement('div'); const name=document.createElement('div'); name.className='entry-name'; name.textContent=entry.material;
+      const group=document.createElement('div'); group.className='entry-group'; group.textContent=entry.group; info.append(name,group);
+      const badge=document.createElement('div'); badge.className='qty-badge'; badge.textContent=`${entry.quantity} ${entry.unit}`; head.append(info,badge);
+      const controls=document.createElement('div'); controls.className='entry-controls';
+      const minus=document.createElement('button'); minus.type='button'; minus.className='entry-step'; minus.textContent='−'; minus.addEventListener('click',()=>stepEntry(index,-1));
+      const input=document.createElement('input'); input.inputMode='decimal'; input.value=entry.quantity; input.setAttribute('aria-label',`Menge ${entry.material}`); input.addEventListener('change',()=>updateEntryQuantity(index,input.value));
+      const plus=document.createElement('button'); plus.type='button'; plus.className='entry-step'; plus.textContent='+'; plus.addEventListener('click',()=>stepEntry(index,1));
+      const remove=document.createElement('button'); remove.type='button'; remove.className='entry-remove'; remove.textContent='Löschen'; remove.addEventListener('click',()=>{ entries.splice(index,1); renderEntries(); saveState(); });
+      controls.append(minus,input,plus,remove); card.append(head,controls); els.entries.appendChild(card);
+    });
+  }
+
+  function collectCheck(){
+    const checks=[
+      ['Kunde',els.customer.value.trim()], ['Baustellenadresse',els.project.value.trim()],
+      ['Monteur',els.installer.value.trim()], ['Datum',els.captureDate.value?toGermanDate(els.captureDate.value):''],
+      ['Materialpositionen',entries.length?`${entries.length}`:'']
+    ];
+    return checks;
+  }
+
+  function showFinalCheck(){
+    saveState(); const checks=collectCheck(); const missing=checks.filter(([,v])=>!v);
+    els.finalSummary.innerHTML=''; checks.forEach(([label,value])=>{ const d=document.createElement('div'); d.className=`check-line ${value?'ok':'missing'}`; d.textContent=value?`✓ ${label}: ${value}`:`✗ ${label}: fehlt`; els.finalSummary.appendChild(d); });
+    if(missing.length){ const d=document.createElement('div'); d.className='check-line missing'; d.textContent=`Bitte ergänzen: ${missing.map(x=>x[0]).join(', ')}`; els.finalSummary.appendChild(d); }
+    els.exportButton.disabled=missing.length>0; els.exportButton.style.opacity=missing.length?'.45':'1'; els.finalDialog.showModal();
+  }
+
+  function csvCell(value){
+    const s=String(value??'').replaceAll('"','""'); if (/^\s*[=+@-]/.test(s)) return '"\''+s+'"'; return /[;\n\r"]/.test(s)?`"${s}"`:s;
+  }
+
+  function exportCatalog(entry){
+    if(!entry.catalogName) return { longName:entry.material, articleNumber:'' };
+    const item=catalogItemForName(entry.catalogName)||catalogItemForName(entry.material);
+    return item?{longName:item.longName||item.name,articleNumber:item.articleNumber||''}:{longName:entry.material,articleNumber:''};
+  }
+
+  function buildCsv(){
+    const lines=[];
+    lines.push(`Kunde;${csvCell(els.customer.value.trim())}`);
+    lines.push(`Baustellenadresse;${csvCell(els.project.value.trim())}`);
+    lines.push(`Monteur;${csvCell(els.installer.value.trim())}`);
+    lines.push(`Datum;${csvCell(toGermanDate(els.captureDate.value))}`);
+    lines.push(''); lines.push('Materialgruppe;Material;Artikelnummer;Einheit;Menge');
+    entries.forEach(entry=>{ const ex=exportCatalog(entry); lines.push([entry.group,ex.longName,ex.articleNumber,entry.unit,entry.quantity].map(csvCell).join(';')); });
+    return '\uFEFF'+lines.join('\r\n');
+  }
+
+  function safeFilePart(value){
+    const s=String(value||'Eintrag').replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,35); return s||'Eintrag';
+  }
+
+  function filename(){
+    const d=new Date(); const pad=n=>String(n).padStart(2,'0');
+    const stamp=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+    return `Materialerfassung_${safeFilePart(els.project.value||'Baustelle')}_${safeFilePart(els.customer.value||'Kunde')}_${stamp}.csv`;
+  }
+
+  async function exportCsv(){
+    const blob=new Blob([buildCsv()],{type:'text/csv;charset=utf-8'}); const name=filename();
+    const file=new File([blob],name,{type:'text/csv'});
+    try{
+      if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({title:'Materialerfassung',text:`Materialerfassung ${els.customer.value.trim()||els.project.value.trim()}`,files:[file]});
+        showToast('CSV bereitgestellt'); els.finalDialog.close(); return;
+      }
+    }catch(err){ if(err && err.name==='AbortError') return; }
+    const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+    showToast('CSV gespeichert'); els.finalDialog.close();
+  }
+
+  function newCapture(){
+    if(!confirm('Die aktuelle Erfassung wird gelöscht. Fortfahren?')) return;
+    els.customer.value=''; els.project.value=''; els.installer.value=''; els.captureDate.value=todayISO(); entries=[]; clearMaterialSelection(); els.groupSelect.value=ALL_GROUPS; localStorage.removeItem('ollinger_material_capture_v1'); renderEntries(); showToast('Neue Erfassung gestartet');
+  }
+
+  function updateNetworkBadge(){
+    const online=navigator.onLine; els.networkBadge.textContent=online?'Online':'Offline'; els.networkBadge.classList.toggle('offline',!online);
+  }
+
+  async function installApp(){
+    if(installPrompt){ installPrompt.prompt(); await installPrompt.userChoice; installPrompt=null; return; }
+    els.installDialog.showModal();
+  }
+
+  function bind(){
+    [els.customer,els.project,els.installer,els.captureDate].forEach(el=>el.addEventListener('input',()=>saveState()));
+    els.groupSelect.addEventListener('change',()=>{ clearMaterialSelection(); });
+    els.materialSearch.addEventListener('focus',renderSuggestions);
+    els.materialSearch.addEventListener('input',()=>{ selectedItem=null; els.selectedInfo.hidden=true; els.customMaterialField.hidden=true; renderSuggestions(); });
+    document.addEventListener('click',e=>{ if(!e.target.closest('.autocomplete-wrap')) els.suggestions.hidden=true; });
+    els.favoriteButton.addEventListener('click',toggleFavorite); els.minusButton.addEventListener('click',()=>adjustMainQuantity(-1)); els.plusButton.addEventListener('click',()=>adjustMainQuantity(1));
+    els.addButton.addEventListener('click',addEntry); els.saveButton.addEventListener('click',()=>saveState(true)); els.newButton.addEventListener('click',newCapture); els.finalCheckButton.addEventListener('click',showFinalCheck); els.exportButton.addEventListener('click',exportCsv); els.installButton.addEventListener('click',installApp);
+    window.addEventListener('online',updateNetworkBadge); window.addEventListener('offline',updateNetworkBadge);
+    window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installPrompt=e; els.installButton.hidden=false; });
+    window.addEventListener('appinstalled',()=>{ els.installButton.hidden=true; showToast('App installiert'); });
+  }
+
+  function renderQuickQuantities(){
+    QUANTITIES.forEach(q=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=q; b.addEventListener('click',()=>els.quantity.value=String(q)); els.quickQuantities.appendChild(b); });
+  }
+
+  function registerServiceWorker(){
+    if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
+  }
+
+  function init(){
+    loadState(); renderGroups(); renderQuickQuantities(); renderFavorites(); renderEntries(); updateNetworkBadge(); bind();
+    if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true) els.installButton.hidden=true;
+  }
+  window.refreshCatalog = () => {
+    materials.splice(0,materials.length,...window.MATERIALS);
+    byName.clear();
+    materials.forEach(m=>byName.set(m.name.toLocaleLowerCase('de-DE'),m));
+    groups.splice(0,groups.length,...new Set(materials.map(m=>m.group)));
+    renderGroups(); renderFavorites(); clearMaterialSelection();
+  };
+  init();
+})();
+</script>
+  <script>(() => {
+'use strict';
+const $=id=>document.getElementById(id), cfg=window.teamConfig;
+const base=window.MATERIALS.filter(m=>m.id!=='custom'), custom=window.MATERIALS.at(-1);
+const sites=['Zentrallager','Fahrzeug'], local=!cfg.url;
+let site=sites[0], items=[], session=JSON.parse(sessionStorage.getItem('stockSession')||'null');
+let state,cacheKey,status='',busy=false,editing,original;
+const current=k=>state.pending[k]||state.rows[k];
+const key=(id,place=site)=>place+':'+id;
+function start(){
+  cacheKey='ollinger.stock.1.'+(session?.user.id||'local');
+  state=JSON.parse(localStorage.getItem(cacheKey)||'{"rows":{},"pending":{}}');
+  status=local?'Nur auf diesem Gerät':session?'Abgleich ausstehend':'Für die Inventur bitte unter Team anmelden';
+  $('login').hidden=local||!!session;
+  $('leave').hidden=!session;
+  $('teamInfo').textContent=local?'Lokaler Betrieb. Die gemeinsame Datenbank ist noch nicht eingerichtet.':session?.user.email||'Mit dem freigeschalteten Teamkonto anmelden.';
+  catalog(); sync();
+}
+function catalog(){
+  const extra=Object.entries({...state.rows,...state.pending}).filter(([k])=>k.startsWith('item:')).map(([,v])=>v.data);
+  items=[...base,...extra];
+  window.MATERIALS=[...items,custom];window.refreshCatalog();
+  const old=$('category').value,groups=[...new Set(items.map(x=>x.group))];
+  $('category').replaceChildren(...['Alle Gruppen',...groups].map(x=>new Option(x,x)));
+  $('groups').replaceChildren(...groups.map(x=>new Option(x,x)));
+  if(groups.includes(old))$('category').value=old;
+  render();
+}
+function updateStatus(){
+  const n=Object.keys(state.pending).length;
+  $('sync').textContent=status+(n?' · '+n+' lokal ausstehend':'');
+}
+function render(){
+  document.querySelectorAll('[data-site]').forEach(b=>b.classList.toggle('on',b.dataset.site===site));
+  const q=$('query').value.toLowerCase().trim(),group=$('category').value;
+  const n=items.filter(m=>current(key(m.id))).length;
+  $('progress').max=items.length;$('progress').value=n;
+  $('score').textContent=n+' von '+items.length+' gezählt';
+  $('percent').textContent=Math.round(100*n/items.length)+' %';
+  updateStatus();
+  let buttons=[];
+  for(const m of items){
+    const c=current(key(m.id))?.data;
+    if(group!=='Alle Gruppen'&&group!==m.group)continue;
+    if($('filter').value===(c?'Offen':'Gezählt'))continue;
+    if(![m.name,m.id,m.articleNumber,m.group,m.longName].join(' ').toLowerCase().includes(q))continue;
+    const b=document.createElement('button'),title=document.createElement('b'),meta=document.createElement('span'),badge=document.createElement('em');
+    b.className='row'+(c?' done':'');title.textContent=m.name;
+    meta.textContent=[m.id,m.articleNumber,c?.bin||m.group].filter(Boolean).join(' · ');
+    badge.textContent=c?c.qty.toLocaleString('de-DE')+' '+m.unit:'Zählen';
+    title.append(meta);b.append(title,badge);b.onclick=()=>open(m);buttons.push(b);
+  }
+  $('hits').textContent=buttons.length+' Artikel';
+  $('rows').replaceChildren(...buttons);
+  if(!buttons.length)$('rows').textContent='Keine Treffer. Prüfe Suche und Filter.';
+}
+function open(m){
+  if(!local&&!session){$('teamTab').click();return}
+  editing=m;original=m?current(key(m.id)):null;
+  $('edit').reset();$('suggest').replaceChildren();$('warning').textContent='';
+  $('newFields').hidden=!!m;$('countFields').hidden=!m;
+  $('editTitle').textContent=m?m.name:'Artikel anlegen';
+  $('commit').textContent=m?'Bestand speichern':'Artikel anlegen';
+  if(m){
+    const c=original?.data;
+    $('detail').textContent=[m.id,m.articleNumber,site].filter(Boolean).join(' · ');
+    $('countLabel').textContent='Bestand in '+m.unit;
+    $('amount').value=c?.qty.toString().replace('.',',')??'';
+    $('bin').value=c?.bin||'';$('person').value=session?.user.email||localStorage.getItem('stockPerson')||'';
+  }
+  $('editor').showModal();(m?$('amount'):$('itemName')).focus();
+}
+function persist(){
+  localStorage.setItem(cacheKey,JSON.stringify(state));
+}
+function save(k,data){
+  if(localStorage.getItem(cacheKey)&&JSON.stringify(state)!==localStorage.getItem(cacheKey))throw Error('Änderung in anderem Tab. Bitte neu laden.');
+  const entry={data,version:crypto.randomUUID(),previous:state.pending[k]?.previous??state.rows[k]?.version??null};
+  const target=local?state.rows:state.pending,old=target[k];
+  target[k]=entry;
+  try{persist()}catch(e){if(old)target[k]=old;else delete target[k];throw Error('Gerätespeicher voll. Nicht gespeichert.')}
+  $('editor').close();
+  if(k.startsWith('item:')){ $('query').value=data.name;$('category').selectedIndex=0;$('filter').selectedIndex=0;catalog() }else render();
+  sync();
+}
+$('edit').onsubmit=e=>{
+  e.preventDefault();
+  try{
+    if(!editing){
+      const name=$('itemName').value.trim(),group=$('groupName').value.trim(),articleNumber=$('number').value.trim();
+      if(!$('unit').value)throw Error('Einheit wählen.');
+      if(!name||!group)throw Error('Bezeichnung und Warengruppe fehlen.');
+      if([...items,custom].some(x=>x.name.toLowerCase()===name.toLowerCase()||(articleNumber&&x.articleNumber?.toLowerCase()===articleNumber.toLowerCase())))throw Error('Artikel bereits vorhanden. Bitte in der Liste suchen.');
+      const id='N'+crypto.randomUUID().slice(0,8).toUpperCase();
+      save('item:'+id,{id,name,group,articleNumber,unit:$('unit').value,longName:name,active:true});return;
+    }
+    const raw=$('amount').value.trim(),qty=Number(raw.replace(',','.')),person=$('person').value.trim();
+    if(!/^\d{1,9}([,.]\d{1,3})?$/.test(raw)||(editing.unit==='Stk'&&!Number.isInteger(qty)))throw Error('Menge prüfen. Stück nur ganzzahlig, Meter mit bis zu drei Nachkommastellen.');
+    if(!person)throw Error('Bitte Namen eintragen.');
+    if(original?.version!==current(key(editing.id))?.version)throw Error('Bestand wurde geändert. Bitte erneut öffnen.');
+    if(local)localStorage.setItem('stockPerson',person);
+    save(key(editing.id),{qty,person,bin:$('bin').value.trim(),time:new Date().toISOString()});
+  }catch(err){$('warning').textContent=err.message}
+};
+$('cancel').onclick=()=>$('editor').close();
+$('addItem').onclick=()=>open(null);
+for(const id of ['query','category','filter'])$(id).oninput=render;
+document.querySelector('[data-view="team"]').id='teamTab';
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-view]').forEach(t=>{$(t.dataset.view).hidden=t!==b;t.classList.toggle('on',t===b)});
+});
+document.querySelector('[data-view="stock"]').click();
+document.querySelectorAll('[data-site]').forEach(b=>b.onclick=()=>{site=b.dataset.site;render()});
+$('csv').onclick=()=>{
+  const rows=[['ID','Material','Artikelnummer','Gruppe','Einheit',...sites,'Gesamt','Lagerfach','Fahrzeugfach','Lager gezählt von','Fahrzeug gezählt von','Lager UTC','Fahrzeug UTC']];
+  for(const m of items){
+    const [a,b]=sites.map(p=>current(key(m.id,p))?.data);
+    rows.push([m.id,m.name,m.articleNumber,m.group,m.unit,a?.qty,b?.qty,a&&b?Math.round((a.qty+b.qty)*1000)/1000:'',a?.bin,b?.bin,a?.person,b?.person,a?.time,b?.time]);
+  }
+  const cell=x=>'"'+(typeof x==='number'?String(x).replace('.',','):String(x??'').replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""'))+'"';
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  link.download='Inventur-'+new Date().toISOString().slice(0,10)+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+};
+async function request(path,body,auth=true){
+  const headers={apikey:cfg.key,'Content-Type':'application/json'};
+  if(auth)headers.Authorization='Bearer '+session.access_token;
+  const res=await fetch(cfg.url+path,{headers,method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(20000)});
+  if(!res.ok)throw Error(res.status===401?'Erneut anmelden':res.status===403?'Teamfreigabe fehlt':'Anfrage fehlgeschlagen');
+  return res.json();
+}
+function setSession(s){session=s;sessionStorage.setItem('stockSession',JSON.stringify(s))}
+$('login').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    const s=await request('/auth/v1/token?grant_type=password',{email:$('mail').value,password:$('pass').value},false);
+    if(!s.user.app_metadata?.inventory_member)throw Error('Teamfreigabe fehlt.');
+    setSession(s);$('pass').value='';start()
+  }catch(err){$('teamInfo').textContent=err.message}
+};
+$('leave').onclick=()=>{
+  if(busy)return alert('Abgleich läuft. Bitte kurz warten.');
+  if(Object.keys(state.pending).length&&!confirm('Nicht übertragene Zählungen bleiben bis zur nächsten Anmeldung auf diesem Gerät. Abmelden?'))return;
+  sessionStorage.removeItem('stockSession');location.reload()
+};
+let conflict=null;
+const resolve=document.createElement('button');resolve.className='link';resolve.hidden=true;resolve.textContent='Konflikt prüfen';$('sync').after(resolve);
+resolve.onclick=()=>{
+  const k=conflict,remote=state.rows[k],mine=state.pending[k];
+  if(!remote||!mine||busy)return;
+  const describe=d=>d.name||[d.qty,d.person,d.bin,d.time].join(' · ');
+  const choice=prompt((items.find(m=>key(m.id,k.split(':')[0])===k)?.name||k)+'\n1 – Team: '+describe(remote.data)+'\n2 – Gerät: '+describe(mine.data)+'\n1 oder 2 eingeben. Abbrechen lässt beide Werte offen.');
+  if(choice==='1')delete state.pending[k];else if(choice==='2')mine.previous=remote.version;else return;
+  persist();resolve.hidden=true;conflict=null;catalog();sync()
+};
+async function sync(){
+  if(!session||local||busy)return;
+  if(localStorage.getItem(cacheKey)&&localStorage.getItem(cacheKey)!==JSON.stringify(state)){status='Anderer Tab aktiv. Bitte neu laden.';updateStatus();return}
+  if(!navigator.onLine){status='Offline';updateStatus();return}
+  busy=true;
+  const stamp=()=>localStorage.getItem(cacheKey);
+  
+  try{
+    if(session.expires_at<Date.now()/1000+90){
+      try{setSession(await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token},false))}
+      catch{throw Error('Zum erneuten Anmelden unter Team abmelden.')}
+    }
+    const input=Object.entries(state.pending).map(([id,e])=>({id,...e}));
+    const rows=await request('/rest/v1/rpc/inventory_sync',{changes:input});
+    if(stamp()!==JSON.stringify(state)&&stamp()!==null)throw Error('Anderer Tab aktiv. Bitte neu laden.');
+    const before=JSON.stringify(state.rows);
+    state.rows=Object.fromEntries(rows.map(r=>[r.id,r]));
+    conflict=null;
+    for(const [k,p] of Object.entries(state.pending)){
+      const r=state.rows[k],sent=input.find(x=>x.id===k);
+      if(r?.version===p.version)delete state.pending[k];
+      else if(sent&&r?.version===sent.version)p.previous=r.version;
+      else if(r&&p.previous!==r.version)conflict=k;
+    }
+    persist();resolve.hidden=!conflict;
+    status=conflict?'Abweichende Eingaben':('Teamstand '+new Date().toLocaleTimeString('de-DE'));
+    if(before!==JSON.stringify(state.rows)){
+      if(JSON.stringify(items.slice(base.length))!==JSON.stringify(Object.entries({...state.rows,...state.pending}).filter(([k])=>k.startsWith('item:')).map(([,v])=>v.data)))catalog();else render()
+    }
+  }catch(err){status='Kein Abgleich. '+err.message}
+  finally{busy=false;updateStatus()}
+}
+window.addEventListener('online',sync);window.addEventListener('offline',sync);
+setInterval(()=>{if(!document.hidden)sync()},15000);
+const available=cfg.photo&&!local;
+$('photoInfo').textContent=available?'Nur Materialangaben fotografieren. Das Bild geht zur Auswertung an OpenAI. Vorschläge vor dem Anlegen prüfen.':'Fotoauswertung ist noch nicht eingerichtet. Die manuelle Eingabe funktioniert ohne Bild.';
+$('photo').hidden=$('analyze').hidden=!available;
+$('analyze').onclick=async()=>{
+  const file=$('photo').files[0];
+  if(!file||file.size>15000000)return $('warning').textContent='Bild bis 15 MB auswählen.';
+  $('analyze').disabled=true;$('warning').textContent='Bild wird ausgewertet …';
+  try{
+    const image=await createImageBitmap(file),canvas=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(image.width,image.height));
+    canvas.width=image.width*scale;canvas.height=image.height*scale;canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);image.close();
+    const result=await request('/functions/v1/material-photo',{image:canvas.toDataURL('image/jpeg',.84)});
+    $('suggest').replaceChildren();
+    for(const m of result){
+      const b=document.createElement('button');b.type='button';b.className='row';b.textContent=[m.name,m.articleNumber,m.unit].join(' · ');
+      b.onclick=()=>{$('itemName').value=m.name;$('number').value=m.articleNumber||'';$('groupName').value=m.group||'';$('unit').value=m.unit||''};
+      $('suggest').append(b);
+    }
+    $('warning').textContent=result.length?'Vorschlag antippen und prüfen.':'Kein Artikel erkannt.';
+  }catch{ $('warning').textContent='Analyse fehlgeschlagen. Bitte manuell erfassen.' }
+  finally{$('analyze').disabled=false}
+};
+start();
+})();</script>
+</body>
+</html>

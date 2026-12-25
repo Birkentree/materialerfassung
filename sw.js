@@ -1,11 +1,11 @@
-const CACHE = 'ollinger-material-v2';
+const CACHE = 'ollinger-material-team-1';
 
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './materials.js',
-  './app.js',
+  './app.js','./config.js','./inventory.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'
@@ -25,7 +25,7 @@ self.addEventListener('activate', event => {
       .then(keys =>
         Promise.all(
           keys
-            .filter(key => key !== CACHE)
+            .filter(key => key.startsWith('ollinger-material-') && key !== CACHE)
             .map(key => caches.delete(key))
         )
       )
@@ -34,11 +34,12 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
+  if (event.request.method !== 'GET' || !ASSETS.some(path=>new URL(path,self.registration.scope).href===event.request.url)) return;
 
   event.respondWith(
     fetch(event.request)
       .then(response => {
+        if(!response.ok) return response;
         const copy = response.clone();
 
         caches.open(CACHE).then(cache => {

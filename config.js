@@ -1,0 +1,1 @@
+window.teamConfig = {url:'',key:'',photo:false};
