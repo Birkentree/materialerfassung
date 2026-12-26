@@ -73,3 +73,23 @@ button:disabled{opacity:.55;cursor:default}
 #editor #editTitle{overflow-wrap:anywhere}
 #panelTitle{overflow-wrap:anywhere}
 @media(max-width:480px){nav button{font-size:14px}.balance{font-size:13px;padding:12px 6px;grid-template-columns:minmax(0,1fr) repeat(3,minmax(48px,16%))}.balance small{font-size:11px}}
+
+.zeroNote{margin:8px 0;color:#465d56;font-size:14px}
+#editTools{flex-wrap:wrap;justify-content:flex-start;gap:4px}
+#retire{color:#993c22}
+#rows,#balances{border-radius:0;overflow:visible}
+.groupBox{margin:0 0 9px;border-radius:12px;background:white;border:1px solid #d6e3db;overflow:hidden}
+.groupBox>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:54px;padding:12px;margin:0;background:#e4efe9;color:#123e36;font-size:15px}
+.groupBox>summary::-webkit-details-marker{display:none}
+.groupBox>summary::before{content:'';border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);width:7px;height:7px;flex-shrink:0;margin-right:3px}
+.groupBox[open]>summary::before{transform:rotate(45deg)}
+.groupBox>summary span{overflow-wrap:anywhere;flex:1}
+.groupBox>summary small{font-weight:600;font-size:12px;text-align:right;color:#326054}
+.groupBox .balance:last-child,.groupBox .row:last-child{border-bottom:0}
+.groupBox .balance{border-radius:0}
+#balances .groupBox{margin-top:7px}
+.fold{font-size:14px;padding-left:4px}
+#panelBody .row{gap:10px}
+#panelBody .retireAction{color:#963818;font-weight:600}
+#retired{font-size:14px}
+@media(max-width:400px){.groupBox>summary{font-size:14px;padding:10px;gap:6px}.groupBox>summary small{max-width:90px}#percent{font-size:13px}}

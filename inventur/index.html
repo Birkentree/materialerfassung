@@ -31,10 +31,10 @@
     <section id="stock" hidden>
       <div class="topline"><h2>Bestände zählen</h2><button class="action" id="addItem">+ Artikel</button></div>
       <div class="places"><button data-site="Zentrallager">Zentrallager</button><button data-site="Fahrzeug">Fahrzeug</button></div>
-      <div class="meter"><div><strong id="score"></strong><span id="percent"></span></div><progress id="progress"></progress><small id="sync"></small></div>
-      <div class="filters"><input id="query" type="search" placeholder="Artikel oder Nummer suchen" aria-label="Artikel suchen"><select id="category" aria-label="Warengruppe"></select><select id="filter" aria-label="Zählstatus"><option>Alle</option><option>Offen</option><option>Gezählt</option></select></div>
+      <div class="meter"><div><strong id="score"></strong><span id="percent"></span></div><p class="zeroNote">Nur vorhandene Mengen eintragen. Ohne Eintrag gilt 0.</p><small id="sync"></small></div>
+      <div class="filters"><input id="query" type="search" placeholder="Artikel oder Nummer suchen" aria-label="Artikel suchen"><select id="category" aria-label="Warengruppe"></select><select id="filter" aria-label="Bestand filtern"><option>Alle</option><option>Auf Lager</option><option>Nullbestand</option></select></div>
       <div class="topline"><small id="hits"></small><button class="link" id="csv">Inventur als CSV ↓</button></div>
-      <div id="rows"></div>
+      <button id="foldRows" class="link fold">Alle aufklappen</button><div id="rows"></div>
     </section>
     <section id="overview" hidden>
       <div class="topline"><h2>Bestand je Artikel</h2><button class="link" id="archive">Archiv öffnen</button></div>
@@ -45,12 +45,13 @@
         <button id="finish" class="action">Inventur abschließen</button>
       </div>
       <div class="filters"><input id="find" type="search" placeholder="Artikel, Nummer oder Fach" aria-label="Bestand suchen">
-        <select id="show" aria-label="Bestand filtern"><option>Alle</option><option>Offen</option><option>Vollständig</option><option>Auf Lager</option></select>
+        <select id="show" aria-label="Bestand filtern"><option>Alle</option><option>Auf Lager</option><option>Nullbestand</option></select>
       </div>
-      <div class="topline"><small id="resultCount"></small><button class="link" id="exportAll">CSV für alle Artikel ↓</button></div>
+      <div class="topline"><small id="resultCount"></small><button class="link" id="exportAll">Bestand als CSV ↓</button></div>
+      <div class="topline"><button class="link fold" id="foldBalances">Alle aufklappen</button><button class="link" id="retired">Ausgemustert</button></div>
       <div class="balance heading"><span>Artikel</span><span>Lager</span><span>Auto</span><span>Gesamt</span></div>
       <div id="balances"></div>
-      <p class="note">Ein Strich bedeutet ungeprüft. Tippe auf einen Artikel für Lagerplätze, Verlauf und Änderungen.</p>
+      <p class="note">Ohne Eintrag gilt 0. Tippe auf einen Artikel für Lagerplätze, Verlauf und Änderungen.</p>
     </section>
     <section id="team" class="card">
       <h2>Teamzugang</h2><p id="teamInfo" role="status"></p>
@@ -163,9 +164,9 @@
         <div class="topline"><button type="button" id="plusBin" class="link">+ Lagerplatz</button><strong id="sum"></strong></div>
         <label id="correction">Grund der Korrektur<input id="reason" maxlength="120" placeholder="z. B. Fach nachgezählt"></label>
         <label>Gezählt von<input id="person" maxlength="60" autocomplete="off"></label>
-        <p>Je Fach den gezählten Bestand eintragen. 0 bedeutet geprüft und leer.</p>
+        <p>Die App addiert alle Fächer. Ohne Eintrag gilt 0.</p>
       </div>
-      <div id="editTools"><button class="link" type="button" id="change">Artikel bearbeiten</button><button class="link" type="button" id="history">Verlauf</button></div>
+      <div id="editTools"><button class="link" type="button" id="change">Artikel bearbeiten</button><button class="link" type="button" id="history">Verlauf</button><button type="button" class="link" id="retire">Ausmustern</button></div>
       <p id="warning" role="alert"></p><button class="action" id="commit">Speichern</button>
     </form>
   </dialog>

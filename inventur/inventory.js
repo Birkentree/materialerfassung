@@ -15,13 +15,71 @@ function node(tag,text,cls){
 const fmt=q=>q==null?'—':Number(q).toLocaleString('de-DE',{maximumFractionDigits:3});
 const date=t=>new Date(t).toLocaleString('de-DE');
 const bins=d=>d?.bins||[{bin:d?.bin||'',qty:d?.qty}];
-const places=d=>d?bins(d).map(x=>(x.bin||'Ohne Fach')+' × '+fmt(x.qty)).join(' / '):'Offen';
-const total=(a,b)=>a&&b?Math.round((a.qty+b.qty)*1000)/1000:null;
+const places=d=>d?bins(d).map(x=>(x.bin||'Ohne Fach')+' × '+fmt(x.qty)).join(' / '):'0 (Standardwert)';
+const total=(a,b)=>Math.round(((a?.qty??0)+(b?.qty??0))*1000)/1000;
 const api=(op,args={})=>request('/rest/v1/rpc/inventory_phase2',{op,args});
 function merged(source,rows){
  const extra=Object.entries(rows).filter(([k])=>k.startsWith('item:')).map(([,v])=>v.data);
  return [...source,...extra].map(m=>rows['edit:'+m.id]?.data||m);
 }
+// Count only explicit stock. An absent row never creates a fictitious journal entry.
+const qtyAt=(m,p,lookup=current)=>lookup(key(m.id,p))?.data?.qty??0;
+const stocked=(m,lookup=current)=>sites.some(p=>qtyAt(m,p,lookup)>0);
+const visible=(m,lookup=current)=>m.active!==false||stocked(m,lookup);
+const groupOrder=new Intl.Collator('de',{numeric:true,sensitivity:'base'});
+const foldState=new Map();
+const groupName=s=>s.trim().replace(/\s+/g,' ');
+function canonicalGroup(s){
+ const name=groupName(s);
+ return items.find(m=>groupName(m.group).toLocaleLowerCase('de-DE')===name.toLocaleLowerCase('de-DE'))?.group||name;
+}
+function groupList(target,pairs,autoOpen){
+ const root=$(target),control=$(target==='rows'?'foldRows':'foldBalances');
+ const context=target==='rows'?site:'Bestand';
+ const grouped=new Map();
+ for(const [m,row] of pairs){
+  if(!grouped.has(m.group))grouped.set(m.group,[]);
+  grouped.get(m.group).push([m,row]);
+ }
+ const all=[];
+ function label(){control.textContent=all.every(x=>x.open)?'Alle zuklappen':'Alle aufklappen'}
+ for(const group of [...grouped.keys()].sort(groupOrder.compare)){
+  const lines=grouped.get(group),box=node('details',undefined,'groupBox');
+  const summary=node('summary'),id=context+'|'+group;
+  const n=lines.filter(([m])=>target==='rows'?qtyAt(m,site)>0:stocked(m)).length;
+  summary.append(node('span',group),node('small',n+' / '+lines.length+' auf Lager'));
+  box.append(summary,...lines.map(x=>x[1]));box.open=autoOpen||foldState.get(id)===true;
+  box.ontoggle=()=>{
+   if(!box.isConnected)return;
+   if(!autoOpen)foldState.set(id,box.open);
+   label();
+  };
+  all.push(box);
+ }
+ root.replaceChildren(...all);control.hidden=!all.length;label();
+ control.onclick=()=>{const open=!all.every(x=>x.open);for(const box of all)box.open=open;label()};
+ if(!all.length)root.textContent='Keine Treffer. Prüfe Suche und Filter.';
+}
+function toggleArticle(m){
+ if(!m||state.closed)return;
+ const fresh=items.find(a=>a.id===m.id);
+ if(!fresh||JSON.stringify(m)!==JSON.stringify(fresh))return alert('Artikel wurde geändert. Bitte erneut öffnen.');
+ const retiring=m.active!==false;
+ if(state.pending['item:'+m.id]||state.pending['edit:'+m.id])return alert('Bitte erst die Artikeländerung synchronisieren.');
+ const info=stocked(m)?'Der Restbestand bleibt bis zum Verbrauch sichtbar.':'Der Artikel verschwindet aus Inventur und Bestand.';
+ if(!confirm(retiring?m.name+' ausmustern? '+info+' Die Auftragsauswahl blendet ihn aus. Die Historie bleibt erhalten.':m.name+' wieder in die Auswahl aufnehmen?'))return;
+ try{
+  save('edit:'+m.id,{...m,active:!retiring,reason:retiring?'Ausgemustert':'Wieder aufgenommen',time:new Date().toISOString()},true);
+  if($('panel').open)$('panel').close();
+ }catch(e){alert(e.message)}
+}
+$('retire').onclick=()=>toggleArticle(editing);
+$('retired').onclick=()=>{
+ const el=panel('Ausgemusterte Artikel');
+ const list=items.filter(m=>m.active===false);
+ el.append(node('p',list.length?'Restbestände bleiben bis zum Verbrauch sichtbar. Tippe auf einen Artikel für Verlauf und Wiederaufnahme.':'Keine ausgemusterten Artikel.'));
+ for(const m of list)el.append(action(m.name+' · '+m.group+' · '+m.id,()=>details(m)));
+};
 function getSlots(){
  const seen=new Set();
  return slots.map(({field,amount})=>{
@@ -40,7 +98,7 @@ function addSlot(data={}){
  const row=node('div',undefined,'slot'),field=node('input'),amount=node('input'),remove=node('button','×','link');
  const obj={field,amount,remove};slots.push(obj);
  field.value=data.bin||'';field.placeholder='z. B. A-01';field.maxLength=60;
- amount.value=data.qty==null?'':String(data.qty).replace('.',',');amount.inputMode='decimal';amount.placeholder='Menge';
+ amount.value=data.qty==null?'0':String(data.qty).replace('.',',');amount.inputMode='decimal';amount.onfocus=()=>amount.select();amount.placeholder='Menge';
  for(const [label,input] of [['Lagerplatz',field],['Menge ('+editing.unit+')',amount]]){
    const l=node('label',label);l.append(input);row.append(l);input.oninput=sumSlots;
  }
@@ -70,12 +128,16 @@ async function details(m){
  el.append(node('p',[m.id,m.articleNumber,m.group].filter(Boolean).join(' · ')));
  for(const p of sites){
   const d=current(key(m.id,p))?.data;
-  const b=action(p+' · '+(d?fmt(d.qty)+' '+m.unit:'Offen'),()=>{
+  const b=action(p+' · '+(fmt(d?.qty??0)+' '+m.unit),()=>{
    $('panel').close();site=p;render();open(m)
   });
-  b.disabled=!!state.closed;el.append(b,node('p',places(d)));
+  b.disabled=!!state.closed||!visible(m);el.append(b,node('p',places(d)));
  }
- if(!state.closed)el.append(action('Artikel bearbeiten',()=>{$('panel').close();amend(m)}));
+ if(!state.closed){
+  if(m.active!==false)el.append(action('Artikel bearbeiten',()=>{$('panel').close();amend(m)}));
+  const toggle=action(m.active===false?'Wieder aufnehmen':'Ausmustern',()=>toggleArticle(m));
+  toggle.className+=' retireAction';el.append(toggle);
+ }
  el.append(node('h3','Verlauf im Team'));
  const list=node('div','Lädt …');el.append(list);
  try{
@@ -95,32 +157,33 @@ async function details(m){
 }
 $('history').onclick=()=>{$('editor').close();details(editing)};
 function phaseStatus(){
- if(!state||!items.length)return;
- const n=items.filter(m=>sites.every(p=>current(key(m.id,p)))).length;
+ if(!state||(!local&&!operator))return;
+ const listed=items.filter(m=>visible(m)),n=listed.filter(m=>stocked(m)).length;
+ $('retired').textContent='Ausgemustert ('+items.filter(m=>m.active===false).length+')';
  const pending=Object.keys(state.pending).length;
- $('complete').textContent=n+' von '+items.length+' vollständig';
+ $('complete').textContent=n+' von '+listed.length+' auf Lager';
  $('stateLabel').textContent=state.closed?'Abgeschlossen':'Laufend';
- $('coverage').textContent=sites.map(p=>p+': '+items.filter(m=>!current(key(m.id,p))).length+' offen').join(' · ');
+ $('coverage').textContent=sites.map(p=>p+': '+listed.filter(m=>qtyAt(m,p)>0).length+' Artikel').join(' · ');
  $('finish').textContent=state.closed?'Für Korrekturen öffnen':'Inventur abschließen';
- $('finish').disabled=finalizing||!ready||!navigator.onLine||(!state.closed&&(n!==items.length||!!pending));
- $('hint').textContent=pending?pending+' lokale Änderungen ausstehend. '+(state.closed?'Für den Abgleich wieder öffnen.':'Vor dem Abschluss synchronisieren.'):!ready?'Aktuellen Teamstand online laden.':state.closed?'Der Abschluss bleibt im Archiv erhalten.':'Beide Orte zählen. Geprüfte Leerbestände mit 0 erfassen.';
+ $('finish').disabled=finalizing||!ready||!navigator.onLine||(!state.closed&&!!pending);
+ $('hint').textContent=pending?pending+' lokale Änderungen ausstehend. '+(state.closed?'Für den Abgleich wieder öffnen.':'Vor dem Abschluss synchronisieren.'):!ready?'Aktuellen Teamstand online laden.':state.closed?'Der Abschluss bleibt im Archiv erhalten.':'Fehlende Einträge zählen als 0. Vor dem Abschluss beide Orte prüfen.';
  $('addItem').disabled=!!state.closed;
 }
 function overview(){
- if(!items.length)return;
  phaseStatus();
  const q=$('find').value.trim().toLowerCase(),f=$('show').value;
  const out=[];
  for(const m of items){
+  if(!visible(m))continue;
   const [a,b]=sites.map(p=>current(key(m.id,p))?.data),sum=total(a,b);
   if(![m.name,m.id,m.group,m.articleNumber,m.longName,a?.bin,b?.bin].join(' ').toLowerCase().includes(q))continue;
-  if((f==='Offen'&&sum!==null)||(f==='Vollständig'&&sum===null)||(f==='Auf Lager'&&!(a?.qty>0||b?.qty>0)))continue;
+  if((f==='Nullbestand'&&sum>0)||(f==='Auf Lager'&&sum===0))continue;
   const line=node('button',undefined,'balance'),label=node('b',m.name);
-  label.append(node('small',m.id+' · '+m.unit));
-  line.append(label,...[a?.qty,b?.qty,sum].map(x=>node('span',fmt(x))));
-  line.onclick=()=>details(m);out.push(line);
+  label.append(node('small',m.id+' · '+m.unit+(m.active===false?' · Auslauf':'')));
+  line.append(label,...[a?.qty??0,b?.qty??0,sum].map(x=>node('span',fmt(x))));
+  line.onclick=()=>details(m);out.push([m,line]);
  }
- $('balances').replaceChildren(...out);$('resultCount').textContent=out.length+' Artikel';
+ groupList('balances',out,!!q);$('resultCount').textContent=out.length+' Artikel';
 }
 $('find').oninput=overview;$('show').onchange=overview;
 $('exportAll').onclick=()=>$('csv').click();
@@ -144,7 +207,7 @@ $('archive').onclick=async()=>{
        if(format==='JSON')return download(name+'.json',new Blob([JSON.stringify({info:row,...snap},null,2)],{type:'application/json'}));
        const records=Object.fromEntries(snap.rows.map(r=>[r.id,r]));
        const source=snap.articles.map(c=>({id:c.id,name:c.name,group:c.category,unit:c.unit,articleNumber:c.article_number}));
-       csv(merged(source,records),k=>records[k],name);
+       csv(merged(source,records),k=>records[k],name,snap.defaultQty===0);
       }catch{alert('Sicherung konnte nicht geladen werden. Bitte Verbindung prüfen.')}
     }));
    }
@@ -155,10 +218,10 @@ $('archive').onclick=async()=>{
 $('finish').onclick=async()=>{
  if(busy||finalizing)return alert('Abgleich läuft. Bitte kurz warten.');
  const op=state.closed?'reopen':'close';
- if(!confirm(state.closed?'Korrekturen wieder zulassen? Der bisherige Abschluss bleibt im Archiv.':'Sind alle Geräte synchronisiert? Den vollständigen Bestand jetzt archivieren und für Änderungen sperren?'))return;
+ if(!confirm(state.closed?'Korrekturen wieder zulassen? Der bisherige Abschluss bleibt im Archiv.':'Beide Lagerorte geprüft und alle Geräte synchronisiert? Jeder fehlende Eintrag wird als 0 archiviert. Inventur abschließen und sperren?'))return;
  finalizing=true;phaseStatus();
  try{
-  await api(op,{revision:state.revision,person:operator});
+  await api(op,{revision:state.revision,person:operator,acceptZeros:true});
   alert(op==='close'?'Inventur abgeschlossen und archiviert.':'Korrekturen sind wieder möglich.');
  }catch{alert('Stand konnte nicht geändert werden. Bitte nach dem Abgleich erneut prüfen.')}
  finally{finalizing=false;await sync();phaseStatus()}
@@ -181,8 +244,8 @@ function start(){
 }
 function catalog(){
   items=merged(base,{...state.rows,...state.pending});
-  window.MATERIALS=[...items,custom];window.refreshCatalog();
-  const old=$('category').value,groups=[...new Set(items.map(x=>x.group))];
+  window.MATERIALS=[...items.filter(m=>m.active!==false),custom];window.refreshCatalog();
+  const old=$('category').value,groups=[...new Set(items.filter(m=>visible(m)).map(x=>x.group))].sort(groupOrder.compare);
   $('category').replaceChildren(...['Alle Gruppen',...groups].map(x=>new Option(x,x)));
   $('groups').replaceChildren(...groups.map(x=>new Option(x,x)));
   if(groups.includes(old))$('category').value=old;
@@ -196,32 +259,32 @@ function updateStatus(){
 function render(){
   document.querySelectorAll('[data-site]').forEach(b=>b.classList.toggle('on',b.dataset.site===site));
   const q=$('query').value.toLowerCase().trim(),group=$('category').value;
-  const n=items.filter(m=>current(key(m.id))).length;
-  $('progress').max=items.length;$('progress').value=n;
-  $('score').textContent=n+' von '+items.length+' gezählt';
-  $('percent').textContent=Math.round(100*n/items.length)+' %';
+  const listed=items.filter(m=>visible(m)),n=listed.filter(m=>qtyAt(m,site)>0).length;
+  $('score').textContent=n+' Artikel auf Lager';
+  $('percent').textContent=(listed.length-n)+' mit Bestand 0';
   updateStatus();
   overview();
   let buttons=[];
-  for(const m of items){
+  for(const m of listed){
     const c=current(key(m.id))?.data;
     if(group!=='Alle Gruppen'&&group!==m.group)continue;
-    if($('filter').value===(c?'Offen':'Gezählt'))continue;
+    if($('filter').value===(c?.qty>0?'Nullbestand':'Auf Lager'))continue;
     if(![m.name,m.id,m.articleNumber,m.group,m.longName,c?.bin].join(' ').toLowerCase().includes(q))continue;
     const b=document.createElement('button'),title=document.createElement('b'),meta=document.createElement('span'),badge=document.createElement('em');
-    b.className='row'+(c?' done':'');title.textContent=m.name;
-    meta.textContent=[m.id,m.articleNumber,c?.bin||m.group].filter(Boolean).join(' · ');
-    badge.textContent=c?c.qty.toLocaleString('de-DE')+' '+m.unit:'Zählen';
-    title.append(meta);b.append(title,badge);b.onclick=()=>open(m);buttons.push(b);
+    b.className='row'+(c?.qty>0?' done':'');title.textContent=m.name;
+    meta.textContent=[m.id,m.articleNumber,c?.bin,m.active===false?'Auslauf':''].filter(Boolean).join(' · ');
+    badge.textContent=fmt(c?.qty??0)+' '+m.unit;
+    title.append(meta);b.append(title,badge);b.onclick=()=>open(m);buttons.push([m,b]);
   }
   $('hits').textContent=buttons.length+' Artikel';
-  $('rows').replaceChildren(...buttons);
+  groupList('rows',buttons,!!q||group!=='Alle Gruppen');
   if(!buttons.length)$('rows').textContent='Keine Treffer. Prüfe Suche und Filter.';
 }
 function open(m){
   if(!local&&!operator){$('teamTab').click();return}
   if(state.closed&&m)return details(m);
   amending=false;slots=[];$('locations').replaceChildren();$('unit').disabled=false;$('editTools').hidden=!m;
+  $('retire').textContent=m?.active===false?'Wieder aufnehmen':'Ausmustern';
   editing=m;original=m?current(key(m.id)):null;
   $('edit').reset();$('suggest').replaceChildren();$('warning').textContent='';
   $('newFields').hidden=!!m;$('countFields').hidden=!m;
@@ -239,7 +302,7 @@ function open(m){
 function persist(){
   localStorage.setItem(cacheKey,JSON.stringify(state));
 }
-function save(k,data){
+function save(k,data,keepFilters=false){
   if(localStorage.getItem(cacheKey)&&JSON.stringify(state)!==localStorage.getItem(cacheKey))throw Error('Änderung in anderem Tab. Bitte neu laden.');
   if(!local){if(!operator)throw Error('Monteur wählen');data.person=operator}
   if(conflict===k)throw Error('Zuerst den Konflikt im Bereich Inventur prüfen.');
@@ -248,7 +311,7 @@ function save(k,data){
   target[k]=entry;
   try{persist()}catch(e){if(old)target[k]=old;else delete target[k];throw Error('Gerätespeicher voll. Nicht gespeichert.')}
   $('editor').close();
-  if(k.startsWith('item:')||k.startsWith('edit:')){ $('query').value=data.name;$('category').selectedIndex=0;$('filter').selectedIndex=0;catalog() }else render();
+  if(k.startsWith('item:')||k.startsWith('edit:')){ if(!keepFilters){$('query').value=data.name;$('category').selectedIndex=0;$('filter').selectedIndex=0;$('find').value='';$('show').selectedIndex=0;}catalog() }else render();
   sync();
 }
 $('edit').onsubmit=e=>{
@@ -256,7 +319,7 @@ $('edit').onsubmit=e=>{
   try{
     if(state.closed)throw Error("Inventur abgeschlossen.");
     if(!editing||amending){
-      const name=$('itemName').value.trim(),group=$('groupName').value.trim(),articleNumber=$('number').value.trim();
+      const name=$('itemName').value.trim(),group=canonicalGroup($('groupName').value),articleNumber=$('number').value.trim();
       if(!$('unit').value)throw Error('Einheit wählen.');
       if(!name||!group)throw Error('Bezeichnung und Warengruppe fehlen.');
       if([...items,custom].some(x=>x.id!==editing?.id&&(x.name.toLowerCase()===name.toLowerCase()||(articleNumber&&x.articleNumber?.toLowerCase()===articleNumber.toLowerCase()))))throw Error('Artikel bereits vorhanden. Bitte in der Liste suchen.');
@@ -264,7 +327,7 @@ $('edit').onsubmit=e=>{
       const id=amending?editing.id:'N'+crypto.randomUUID().slice(0,8).toUpperCase();
       const pendingNew=amending&&state.pending['item:'+id]&&!state.rows['item:'+id];
       if(pendingNew&&busy)throw Error('Abgleich läuft. Bitte kurz warten.');
-      save((amending&&!pendingNew?'edit:':'item:')+id,{id,name,group,articleNumber,unit:$('unit').value,longName:$('longText').value.trim()||name,active:true});return;
+      save((amending&&!pendingNew?'edit:':'item:')+id,{id,name,group,articleNumber,unit:$('unit').value,longName:$('longText').value.trim()||name,active:editing?.active!==false});return;
     }
     const parts=getSlots(),qty=amountOf(parts),person=$('person').value.trim(),reason=$('reason').value.trim();
     if(qty>=1e9)throw Error('Gesamtmenge zu groß.');
@@ -286,11 +349,12 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
 if(local) document.querySelector('[data-view="stock"]').click();
 document.querySelectorAll('[data-site]').forEach(b=>b.onclick=()=>{site=b.dataset.site;render()});
 $('csv').onclick=()=>csv(items,current,'Inventur-'+new Date().toISOString().slice(0,10));
-function csv(source,lookup,name){
+function csv(source,lookup,name,zeros=true){
   const rows=[['ID','Material','Artikelnummer','Gruppe','Einheit',...sites,'Gesamt','Lagerfach','Fahrzeugfach','Lager gezählt von','Fahrzeug gezählt von','Lager UTC','Fahrzeug UTC']];
   for(const m of source){
+    if(!visible(m,lookup))continue;
     const [a,b]=sites.map(p=>lookup(key(m.id,p))?.data);
-    rows.push([m.id,m.name,m.articleNumber,m.group,m.unit,a?.qty,b?.qty,a&&b?Math.round((a.qty+b.qty)*1000)/1000:'',a?places(a):'',b?places(b):'',a?.person,b?.person,a?.time,b?.time]);
+    rows.push([m.id,m.name,m.articleNumber,m.group,m.unit,a?.qty??(zeros?0:''),b?.qty??(zeros?0:''),(zeros||(a&&b))?total(a,b):'',a?places(a):'',b?places(b):'',a?.person,b?.person,a?.time,b?.time]);
   }
   const cell=x=>'"'+(typeof x==='number'?String(x).replace('.',','):String(x??'').replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""'))+'"';
   const link=document.createElement('a');
@@ -355,7 +419,7 @@ const resolve=document.createElement('button');resolve.className='link';resolve.
 resolve.onclick=()=>{
   const k=conflict,remote=state.rows[k],mine=state.pending[k];
   if(!remote||!mine||busy)return;
-  const describe=d=>d.name?[d.name,d.group,d.articleNumber].join(' · '):[places(d),d.person,d.time].join(' · ');
+  const describe=d=>d.name?[d.name,d.group,d.articleNumber,d.active===false?'ausgemustert':'aktiv'].join(' · '):[places(d),d.person,d.time].join(' · ');
   const choice=prompt((items.find(m=>key(m.id,k.split(':')[0])===k)?.name||k)+'\n1 – Team: '+describe(remote.data)+'\n2 – Gerät: '+describe(mine.data)+'\n1 oder 2 eingeben. Abbrechen lässt beide Werte offen.');
   if(choice==='1')delete state.pending[k];else if(choice==='2')mine.previous=remote.version;else return;
   persist();resolve.hidden=true;conflict=null;catalog();sync()
@@ -387,7 +451,7 @@ async function sync(){
     }
     persist();resolve.hidden=!conflict;
     if(wasClosed!==state.closed||before!==JSON.stringify(state.rows)||!localStorage.getItem(cacheKey+'.copy')){
-      try{localStorage.setItem(cacheKey+'.copy',JSON.stringify({saved:new Date().toISOString(),revision:response.revision,rows,articles:base}))}catch{/* Cloud history stays available. */}
+      try{localStorage.setItem(cacheKey+'.copy',JSON.stringify({saved:new Date().toISOString(),defaultQty:0,revision:response.revision,rows,articles:base}))}catch{/* Cloud history stays available. */}
     }
     status=conflict?'Abweichende Eingaben':('Teamstand '+new Date().toLocaleTimeString('de-DE'));
     if(before!==JSON.stringify(state.rows)||wasClosed!==state.closed){

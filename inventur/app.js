@@ -94,7 +94,7 @@
       // Search globally once the user types, matching the Android behavior.
       list=materials.filter(x=>[x.name,x.longName,x.group,x.articleNumber].some(v=>String(v||'').toLocaleLowerCase('de-DE').includes(q)));
     }
-    return list.slice(0,60);
+    return group===ALL_GROUPS||q?list.slice(0,60):list;
   }
 
   function renderSuggestions(){
